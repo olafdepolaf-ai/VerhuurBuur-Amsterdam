@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { tablePeriods } from './statisticsPeriods';
 import statistics from '../data/permitStatistics.json';
+import AddressHistory from './AddressHistory';
 import LanguageSwitch from './LanguageSwitch';
 import { VerhuurRadarIcon } from './Icons';
 import { language, locale, t } from '../language';
@@ -181,6 +182,8 @@ const StatisticsPage: React.FC = () => {
                     ))}
                 </section>
 
+                <AddressHistory />
+
                 <section id="wijktabel" className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#fffcf7]" aria-labelledby="wijktabel-titel">
                     <div className="border-b border-slate-200 p-4 sm:p-6">
                         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -285,6 +288,7 @@ const StatisticsPage: React.FC = () => {
                         </p>
                     </div>
                 </section>
+                <footer className="mt-6 text-center text-sm text-slate-600"><a className="underline" href={language === 'en' ? '/privacy.html#en' : '/privacy.html'}>Privacy</a></footer>
             </div>
         </main>
     );

@@ -178,6 +178,8 @@ export const fetchPermitCountForMonth = async (year: number, month: number): Pro
     } catch { return null; }
 };
 
+// Coordinate keys belong only to the current page, never persistent browser storage.
+const mapResults = new Map<string, CacheEntry<PermitRecord[]>>();
 const PAGE_SIZE = 100;
 
 const parseTotalRecords = (xmlText: string): number => {
@@ -190,8 +192,12 @@ export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: nu
     const x = Math.round(center.x), y = Math.round(center.y);
     const cacheKey = `permits_${x}_${y}_${radiusMeters}_${year}`;
     const ttl = year < new Date().getFullYear() ? 90 * 24 * 3600 : 6 * 3600;
-    const cached = getFromCache<PermitRecord[]>(cacheKey, ttl);
-    if (cached) return cached;
+    const cached = mapResults.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < ttl * 1000) return cached.data;
+    const cacheResults = (data: PermitRecord[]) => {
+        if (mapResults.size >= 60) mapResults.delete(mapResults.keys().next().value);
+        mapResults.set(cacheKey, { timestamp: Date.now(), data });
+    };
     const radiusKm = radiusMeters / 1000;
     const cqlQuery = `c.product-area="officielepublicaties" AND w.locatiepunt within/rijksdriehoek "${x} ${y} ${radiusKm}" AND dt.creator=="Amsterdam" AND dt.modified>=${year}-01-01 AND dt.modified<=${year}-12-31 AND dt.title="Besluit vakantieverhuur vergunning Verleend" sortBy dt.modified/sort.descending`.replace(/\s+/g, ' ').trim();
 
@@ -206,7 +212,7 @@ export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: nu
         const total = parseTotalRecords(firstXml);
 
         if (total <= PAGE_SIZE) {
-            saveToCache(cacheKey, firstResults);
+            cacheResults(firstResults);
             return firstResults;
         }
 
@@ -214,7 +220,7 @@ export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: nu
         for (let s = PAGE_SIZE + 1; s <= total; s += PAGE_SIZE) starts.push(s);
         const rest = await Promise.all(starts.map(fetchPage));
         const allResults = [...firstResults, ...rest.flatMap(xml => parseXMLResponse(xml, year, true))];
-        saveToCache(cacheKey, allResults);
+        cacheResults(allResults);
         return allResults;
     } catch (error) { return []; }
 };

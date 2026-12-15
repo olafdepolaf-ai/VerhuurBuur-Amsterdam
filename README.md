@@ -6,6 +6,8 @@
 
 VerhuurBuur means roughly “Rental Neighbour”: *verhuur* is Dutch for rental and *buur* means neighbour. It is an experiment in making public data useful for residents. Short-term rentals through platforms such as Airbnb raise concerns about nuisance and the possible effect on neighbourhood liveability. The app lets you explore where Amsterdam has granted holiday rental permits near an address or your location. A permit does **not** show whether a home was actually rented out or whether nuisance occurred.
 
+[Privacy](https://verhuur-radar-amsterdam.vercel.app/privacy.html#en) · [Address history](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=en#adressen)
+
 ### Why I built it
 
 I kept hearing about holiday rentals in my neighbourhood and wondered where the permits actually were. The notices are public, and you can get email updates, but I missed a clear view of my area. I made a simple map for desktop and mobile to see what I could do with that open data. I might add alerts for new permits nearby later.
@@ -65,6 +67,16 @@ Ik hoorde in mijn buurt steeds vaker over vakantieverhuur en vroeg me af waar de
 - Klik door naar de officiële vergunningspagina per adres
 - Verplaats de kaart en zoek in een nieuw gebied met één klik
 - Vergelijk hele kalenderjaren of opeenvolgende periodes van 12 maanden tot en met de laatste gegevensupdate. Zoek op een deel van een buurt-, wijk-, stadsdeel- of stadsnaam en wissel tussen aantallen en cijfers per 1.000 woningen.
+
+Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#adressen) telt adressen met een publicatie in het laatste gegevensjaar. Kies het aantal jaren in totaal of de aaneengesloten reeks terug vanaf dat jaar. De grafiek toont maximaal vijf jaar.
+
+### Privacy en planning
+
+De [privacyverklaring](./public/privacy.html) staat in beide talen in de voettekst. Nieuwe zoekgebieden worden alleen in het paginageheugen gecachet. De taalkeuze en openbare cijfers staan lokaal in de browser. Firebase start alleen als de meldingen zijn ingeschakeld. Vercel Web Analytics blijft actief op de apppagina’s.
+
+- [ ] Maak een bereikbaar privacy-e-mailadres aan en vervang de tijdelijke LinkedIn-contactroute in beide talen. Controleer de logtermijnen en verwerkersafspraken bij de hostingprovider.
+- [ ] Vanaf januari 2027 een eenvoudige iOS- en Android-app plannen naast de website. Controleer hierbij ook de privacyverklaring en appmachtigingen.
+- [ ] Laat de bestaande Vercel-site bereikbaar. Overweeg eerst `verhuurbuur.olafdigital.nl` als extra domein op hetzelfde project en beslis later over een apart domein. Controleer na koppeling HTTPS, de kaart, API, statistieken, privacy en canonical-URL.
 
 ### Lokaal draaien
 

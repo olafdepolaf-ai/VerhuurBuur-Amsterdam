@@ -13,14 +13,22 @@ This document tracks the bilingual `/statistieken` page.
 - [x] Refine the desktop and mobile layout: make the city total and year status easier to scan, show the selected period first on mobile, and separate the methodology notes.
 - [x] Compare complete calendar years (default) or consecutive 12-month periods. Both the period selector and search apply only to the table.
 - [x] Match any part of a city, stadsdeel, wijk or buurt name regardless of case. A buurt match opens its wijk and keeps the full wijk totals visible.
+- [x] Add an address histogram and table for the latest publication year, with total and consecutive modes.
+
+## Address history
+
+Count addresses with a grant notice in the snapshot year, including those without coordinates. This is a proxy for recent grants. The source does not establish current validity, occupancy or actual rentals. The series starts in July 2021. The December 2026 snapshot compares 2022–2026, including the partial current year.
+
+Each address contributes once. Total counts distinct publication years in the five-year window. Consecutive counts backwards from the snapshot year to the first gap. The generator normalises case, spacing and house suffixes in notice titles, falling back to the abstract. This is a text match without stable BAG identifiers. Spelling variations may split an address or combine different units. Unusable addresses are counted under `coverage[year].unmatchedAddress`. Only aggregate bins are exported in `addressHistory`, indexed from one through five years.
+
+Run `python3 -B -m unittest scripts.test_statistics`. On 15 December 2026 both distributions totalled 5,390 addresses. The five-year intersection contained 766 addresses. The refresh used new SRU records with the existing BBGA stock and 11 December area boundaries.
 
 ## Next, in priority order
 
 1. [ ] Share of city total per wijk (idea 10). Make this the first extension after review.
-2. [ ] Address recurrence chart: number of *addresses* with a granted-permit notice in 1, 2, 3, 4 or 5 distinct complete years. Do not label these as people or applications.
-3. [ ] Optional comparison of two wijken (idea 5).
-4. [ ] Label the eight 15-night areas and explain the rule without claiming causation (idea 7).
-5. [ ] Optional map with wijk outlines after the table and geography join have been reviewed (idea 8).
+2. [ ] Optional comparison of two wijken (idea 5).
+3. [ ] Label the eight 15-night areas and explain the rule without claiming causation (idea 7).
+4. [ ] Optional map with wijk outlines after the table and geography join have been reviewed (idea 8).
 
 Area-specific monthly charts (idea 9) are not planned.
 

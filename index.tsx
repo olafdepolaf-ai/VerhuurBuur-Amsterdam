@@ -20,6 +20,7 @@ function updatePageLanguage() {
 }
 updatePageLanguage();
 window.addEventListener('verhuurbuur-language-change', updatePageLanguage);
+import 'leaflet/dist/leaflet.css';
 import './index.css';
 import ReactDOM from 'react-dom/client';
 import App from './App';

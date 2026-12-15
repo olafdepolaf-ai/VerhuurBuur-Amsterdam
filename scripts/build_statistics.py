@@ -4,6 +4,7 @@
 import json
 import csv
 import io
+import re
 import sys
 import time
 import urllib.parse
@@ -138,6 +139,37 @@ def housing_stock():
     return stock
 
 
+def address_key(record):
+    title = first_text(record, "title") or ""
+    address = re.sub(r"^.*?vakantieverhuur\s+vergunning\s+verleend[\s,]*", "", title, flags=re.I)
+    if not address.strip():
+        address = re.sub(r"^.*?(?:op (?:het )?adres|locatie:)\s+", "", first_text(record, "abstract") or "", flags=re.I)
+    address = " ".join(address.casefold().split()).lstrip("- ")
+    address = re.sub(r"(?:,? \d{4} ?[a-z]{2})? (?:in |te )?amsterdam$", "", address)
+    address = re.sub(r"( \d+) ?([a-z]{1,2})$", r"\1-\2", address)
+    # Reject ambiguous, incomplete or multi-address notices rather than guessing.
+    if " en " in address and re.search(r"\d.* en .*\d", address):
+        return None
+    if not re.fullmatch(r".{1,55} \d+[a-z]*(?:-[a-z0-9]+)?", address):
+        return None
+    return address
+
+
+def address_history(publications, end_year):
+    # Count only addresses published this year. Repeated notices within a year count once.
+    years = list(range(end_year, end_year - 5, -1))
+    total = [0] * len(years)
+    consecutive = [0] * len(years)
+    for seen in publications.values():
+        if end_year not in seen:
+            continue
+        count = sum(year in seen for year in years)
+        streak = next((i for i, year in enumerate(years) if year not in seen), len(years))
+        total[count - 1] += 1
+        consecutive[streak - 1] += 1
+    return {"firstYear": years[-1], "lastYear": end_year, "total": total, "consecutive": consecutive}
+
+
 def main(output):
     buurten = areas("buurten")
     wijken = areas("wijken")
@@ -149,9 +181,10 @@ def main(output):
     counts = defaultdict(lambda: defaultdict(int))
     days = defaultdict(list)
     coverage = {}
+    publications = defaultdict(set)
     for year in YEARS:
         seen = set()
-        total = located = missing_point = outside = 0
+        total = located = missing_point = outside = unmatched = 0
         for expected, records in records_for_year(year):
             total = expected
             for record in records:
@@ -159,6 +192,12 @@ def main(output):
                 if not identifier or identifier in seen:
                     continue
                 seen.add(identifier)
+                if year >= YEARS[-1] - 4:
+                    key = address_key(record)
+                    if key:
+                        publications[key].add(year)
+                    else:
+                        unmatched += 1
                 point = coordinates(record)
                 if not point:
                     missing_point += 1
@@ -179,6 +218,8 @@ def main(output):
             raise RuntimeError(f"SRU returned {len(seen)} unique records, expected {total}, for {year}")
         coverage[str(year)] = {"sourceRecords": total, "located": located,
                                "missingCoordinates": missing_point, "outsideBoundaries": outside}
+        if year >= YEARS[-1] - 4:
+            coverage[str(year)]["unmatchedAddress"] = unmatched
     rows = []
     for feature, _ in buurten:
         prop = feature["properties"]
@@ -194,6 +235,7 @@ def main(output):
         row["days"] = sorted(days[row["buurtCode"]])
     stock = housing_stock()
     snapshot = {"asOf": date.today().isoformat(), "years": list(YEARS),
+                "addressHistory": address_history(publications, YEARS[-1]),
                 "coverage": coverage, "housingStock": stock, "rows": rows}
     Path(output).write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f"Wrote {len(rows)} buurten to {output}", file=sys.stderr)

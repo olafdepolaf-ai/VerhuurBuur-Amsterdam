@@ -103,6 +103,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
                             </a>
                         </span>
                         <div className="flex items-center gap-3 mt-1">
+                            <a href={language === 'en' ? '/privacy.html#en' : '/privacy.html'} className="hover:text-slate-800">Privacy</a>
+                            <span className="text-slate-300">·</span>
                             <a href="https://github.com/olafdepolaf-ai/VerhuurRadar-amsterdam" target="_blank" rel="noopener noreferrer" className="hover:text-slate-800 transition-colors">GitHub</a>
                             <span className="text-slate-300">·</span>
                             <a href="https://www.linkedin.com/in/olaflemmers/" target="_blank" rel="noopener noreferrer" className="hover:text-slate-800 transition-colors">LinkedIn</a>
