@@ -21,7 +21,7 @@ I kept hearing about holiday rentals in my neighbourhood and wondered where the 
 - Open the official Dutch publication for each permit.
 - Move the map and search the new area.
 - See monthly permit counts and background information about the data.
-- Compare full calendar years or consecutive 12-month periods ending on the latest snapshot date. Search the table by part of an area name and switch between counts and figures per 1,000 homes.
+- The neighbourhood table defaults to the last 12 months through the latest snapshot date. Switch to full calendar years if desired. Search the table by part of an area name and switch between counts and figures per 1,000 homes.
 
 ### Run locally
 
@@ -68,7 +68,9 @@ Ik hoorde in mijn buurt steeds vaker over vakantieverhuur en vroeg me af waar de
 - Verplaats de kaart en zoek in een nieuw gebied met één klik
 - Vergelijk hele kalenderjaren of opeenvolgende periodes van 12 maanden tot en met de laatste gegevensupdate. Zoek op een deel van een buurt-, wijk-, stadsdeel- of stadsnaam en wissel tussen aantallen en cijfers per 1.000 woningen.
 
-Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#adressen) telt adressen met een publicatie in het laatste gegevensjaar. Kies het aantal jaren in totaal of de aaneengesloten reeks terug vanaf dat jaar. De grafiek toont maximaal vijf jaar.
+Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#adressen) telt adressen met een publicatie in het laatste gegevensjaar. Kies het aantal jaren in totaal of de aaneengesloten reeks terug vanaf dat jaar. De [kaart onder de grafiek](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#vijfjaarskaart) toont alleen de adressen die in alle vijf jaren voorkomen. Beweeg over een stip of tik erop voor het adres en de registratiejaren.
+
+De wijktabel opent standaard met de laatste twaalf maanden tot en met de gegevensupdate. Je kunt ook hele kalenderjaren vergelijken.
 
 ### Privacy en planning
 

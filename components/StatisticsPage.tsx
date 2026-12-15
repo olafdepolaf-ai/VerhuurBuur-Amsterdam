@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { tablePeriods } from './statisticsPeriods';
 import statistics from '../data/permitStatistics.json';
 import AddressHistory from './AddressHistory';
+import FiveYearMap from './FiveYearMap';
 import LanguageSwitch from './LanguageSwitch';
 import { VerhuurRadarIcon } from './Icons';
 import { language, locale, t } from '../language';
@@ -51,7 +52,7 @@ const wijken = groupWijken(statistics.rows, years);
 const dateLabel = (key: number) => String(key).replace(/^(\d{4})(\d{2})(\d{2})$/, '$3-$2-$1');
 
 const StatisticsPage: React.FC = () => {
-    const [rolling, setRolling] = useState(false);
+    const [rolling, setRolling] = useState(true);
     const [selectedYear, setSortYear] = useState<number | null>(null);
     const [search, setSearch] = useState('');
     const [collapsed, setCollapsed] = useState(new Set<string>());
@@ -183,6 +184,7 @@ const StatisticsPage: React.FC = () => {
                 </section>
 
                 <AddressHistory />
+                <FiveYearMap />
 
                 <section id="wijktabel" className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#fffcf7]" aria-labelledby="wijktabel-titel">
                     <div className="border-b border-slate-200 p-4 sm:p-6">

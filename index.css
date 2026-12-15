@@ -56,3 +56,20 @@ html, body {
     color-scheme: light !important;
   }
 }
+
+#vijfjaarskaart .history-tip,
+#vijfjaarskaart .leaflet-popup-content-wrapper,
+#vijfjaarskaart .leaflet-popup-tip,
+#vijfjaarskaart .leaflet-bar {
+  box-shadow: none;
+  background: #fffcf7;
+  color: #17304d;
+  font-family: var(--font-sans);
+}
+
+#vijfjaarskaart .history-tip {
+  width: min(230px, 38vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-color: #17304d;
+}

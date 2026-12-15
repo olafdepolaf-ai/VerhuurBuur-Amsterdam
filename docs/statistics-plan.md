@@ -11,15 +11,18 @@ This document tracks the bilingual `/statistieken` page.
 - [x] Add a counts / per-1,000-homes switch. Housing stock comes from BBGA `WVOORRBAG` for 1 January of the year in which the period ends.
 - [x] Generate a checked snapshot from Overheid.nl SRU records, Amsterdam area boundaries and BBGA. Record source totals and unmatched locations.
 - [x] Refine the desktop and mobile layout: make the city total and year status easier to scan, show the selected period first on mobile, and separate the methodology notes.
-- [x] Compare complete calendar years (default) or consecutive 12-month periods. Both the period selector and search apply only to the table.
+- [x] Compare consecutive 12-month periods (default) or complete calendar years. Both the period selector and search apply only to the table.
 - [x] Match any part of a city, stadsdeel, wijk or buurt name regardless of case. A buurt match opens its wijk and keeps the full wijk totals visible.
 - [x] Add an address histogram and table for the latest publication year, with total and consecutive modes.
+- [x] Show the five-year group on a map below the histogram independently of both selectors.
 
 ## Address history
 
 Count addresses with a grant notice in the snapshot year, including those without coordinates. This is a proxy for recent grants. The source does not establish current validity, occupancy or actual rentals. The series starts in July 2021. The December 2026 snapshot compares 2022–2026, including the partial current year.
 
 Each address contributes once. Total counts distinct publication years in the five-year window. Consecutive counts backwards from the snapshot year to the first gap. The generator normalises case, spacing and house suffixes in notice titles, falling back to the abstract. This is a text match without stable BAG identifiers. Spelling variations may split an address or combine different units. Unusable addresses are counted under `coverage[year].unmatchedAddress`. Only aggregate bins are exported in `addressHistory`, indexed from one through five years.
+
+The map uses `fiveYearPoints`, containing the address and latest usable location within Amsterdam for each address present in all five years. Addresses without a usable location stay in the histogram only. Identical coordinates share one marker listing all matching addresses. The 15 December 2026 snapshot maps all 766 addresses at 760 distinct locations. Hover or tap for the address and registration years.
 
 Run `python3 -B -m unittest scripts.test_statistics`. On 15 December 2026 both distributions totalled 5,390 addresses. The five-year intersection contained 766 addresses. The refresh used new SRU records with the existing BBGA stock and 11 December area boundaries.
 

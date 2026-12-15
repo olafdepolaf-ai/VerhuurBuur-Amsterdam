@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import { GroupedLocation, PermitPeriod, LatLngCoordinate } from '../types';
-import { language, t } from '../language';
+import { language } from '../language';
+import { addBaseMap, registrationDetails } from './mapLayers';
 
 interface MapProps {
     center: LatLngCoordinate;
@@ -25,25 +26,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         if (!containerRef.current || mapRef.current) return;
 
         mapRef.current = L.map(containerRef.current, { zoomControl: false }).setView([center.lat, center.lng], 18);
-        const cartoKey = import.meta.env.VITE_CARTO_BASEMAP_API_KEY?.trim();
-        const tileUrl = cartoKey
-            ? `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${encodeURIComponent(cartoKey)}`
-            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-        L.tileLayer(tileUrl, {
-            attribution: cartoKey
-                ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxNativeZoom: cartoKey ? 20 : 19,
-            maxZoom: 20,
-            referrerPolicy: 'strict-origin-when-cross-origin'
-        }).addTo(mapRef.current);
-
-        const tilePane = mapRef.current.getPane('tilePane');
-        if (tilePane) {
-            tilePane.style.opacity = '0.85';
-        }
-
-        L.control.zoom({ position: 'bottomright' }).addTo(mapRef.current);
+        addBaseMap(mapRef.current);
 
         if (mapRef.current.getPane('popupPane')) {
             mapRef.current.getPane('popupPane')!.style.zIndex = '1001';
@@ -134,13 +117,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
                 weight: 1,
             }).addTo(map);
 
-            const popup = document.createElement('div');
-            const address = document.createElement('strong');
-            address.textContent = loc.address;
-            const years = document.createElement('span');
-            years.textContent = `${t('Registraties', 'Records')}: ${[...new Set(loc.permits.map(p => p.date.slice(0, 4)))].sort().reverse().join(', ')}`;
-            popup.append(address, document.createElement('br'), years);
-            marker.bindPopup(popup);
+            marker.bindPopup(registrationDetails(loc.address, loc.permits.map(p => p.date.slice(0, 4))));
 
             marker.on('click', () => onMarkerClick(loc.address));
 

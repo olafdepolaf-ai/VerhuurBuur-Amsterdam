@@ -1,7 +1,7 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from scripts.build_statistics import address_history, address_key
+from scripts.build_statistics import address_history, address_key, five_year_points
 
 
 class AddressHistoryTests(unittest.TestCase):
@@ -14,6 +14,13 @@ class AddressHistoryTests(unittest.TestCase):
         }, 2026)
         self.assertEqual(result["total"], [1, 0, 0, 1, 1])
         self.assertEqual(result["consecutive"], [1, 0, 1, 0, 1])
+
+    def test_map_requires_all_five_years_and_location(self):
+        all_years = set(range(2022, 2027))
+        publications = {"a": all_years, "b": all_years, "gap": all_years - {2024}, "missing": all_years}
+        latest = {key: (2026, key, (4.9, 52.3)) for key in ["a", "b", "gap"]}
+        points = five_year_points(publications, latest, 2026)
+        self.assertEqual(points, [{"address": key, "lat": 52.3, "lng": 4.9} for key in ["a", "b"]])
 
     def test_address_suffix_and_fallback(self):
         def key(address, summary=""):

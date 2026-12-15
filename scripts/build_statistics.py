@@ -139,12 +139,16 @@ def housing_stock():
     return stock
 
 
-def address_key(record):
+def address_label(record):
     title = first_text(record, "title") or ""
     address = re.sub(r"^.*?vakantieverhuur\s+vergunning\s+verleend[\s,]*", "", title, flags=re.I)
     if not address.strip():
         address = re.sub(r"^.*?(?:op (?:het )?adres|locatie:)\s+", "", first_text(record, "abstract") or "", flags=re.I)
-    address = " ".join(address.casefold().split()).lstrip("- ")
+    return " ".join(address.split()).lstrip("- ")
+
+
+def address_key(record):
+    address = address_label(record).casefold()
     address = re.sub(r"(?:,? \d{4} ?[a-z]{2})? (?:in |te )?amsterdam$", "", address)
     address = re.sub(r"( \d+) ?([a-z]{1,2})$", r"\1-\2", address)
     # Reject ambiguous, incomplete or multi-address notices rather than guessing.
@@ -170,6 +174,16 @@ def address_history(publications, end_year):
     return {"firstYear": years[-1], "lastYear": end_year, "total": total, "consecutive": consecutive}
 
 
+def five_year_points(publications, latest, end_year):
+    years = set(range(end_year - 4, end_year + 1))
+    points = []
+    for key in sorted(publications):
+        if years <= publications[key] and key in latest:
+            _, label, (lng, lat) = latest[key]
+            points.append({"address": label, "lat": round(lat, 6), "lng": round(lng, 6)})
+    return points
+
+
 def main(output):
     buurten = areas("buurten")
     wijken = areas("wijken")
@@ -182,6 +196,7 @@ def main(output):
     days = defaultdict(list)
     coverage = {}
     publications = defaultdict(set)
+    latest = {}
     for year in YEARS:
         seen = set()
         total = located = missing_point = outside = unmatched = 0
@@ -192,6 +207,7 @@ def main(output):
                 if not identifier or identifier in seen:
                     continue
                 seen.add(identifier)
+                key = None
                 if year >= YEARS[-1] - 4:
                     key = address_key(record)
                     if key:
@@ -210,6 +226,8 @@ def main(output):
                 modified = date.fromisoformat(first_text(record, "modified")[:10])
                 if modified.year != year:
                     raise ValueError(f"Unexpected modification date {modified} for {year}")
+                if key and (key not in latest or modified > latest[key][0]):
+                    latest[key] = (modified, address_label(record), point)
                 props = buurt["properties"]
                 counts[props["identificatie"]][year] += 1
                 days[props["code"]].append(int(modified.strftime("%Y%m%d")))
@@ -235,6 +253,7 @@ def main(output):
         row["days"] = sorted(days[row["buurtCode"]])
     stock = housing_stock()
     snapshot = {"asOf": date.today().isoformat(), "years": list(YEARS),
+                "fiveYearPoints": five_year_points(publications, latest, YEARS[-1]),
                 "addressHistory": address_history(publications, YEARS[-1]),
                 "coverage": coverage, "housingStock": stock, "rows": rows}
     Path(output).write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
