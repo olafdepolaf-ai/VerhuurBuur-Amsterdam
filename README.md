@@ -121,3 +121,5 @@ MIT — zie [LICENSE](./LICENSE) voor de volledige tekst.
 ---
 
 Gemaakt door [Olaf Lemmers](https://www.linkedin.com/in/olaflemmers/)
+
+Bij kaartzoekopdrachten verschijnen resultaten per jaar zodra ze beschikbaar zijn. Per SRU-verzoek geldt een time-out van 15 seconden. Bij uitval toont de lijst de ontbrekende jaren of een storingsmelding met de optie opnieuw te proberen.

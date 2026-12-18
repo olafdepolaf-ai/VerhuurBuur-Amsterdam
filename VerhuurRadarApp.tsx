@@ -31,7 +31,8 @@ function VerhuurRadarApp() {
   const { currentUser } = useAuth();
   const [hasSearched, setHasSearched] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loadingStatus, setLoadingStatus] = useState("");
+  const [missingYears, setMissingYears] = useState<number[]>([]);
+  const searchId = useRef(0);
   const [currentAddress, setCurrentAddress] = useState<AddressResult | null>(null);
   const [foundPermits, setFoundPermits] = useState<PermitRecord[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string | undefined>();
@@ -109,13 +110,16 @@ function VerhuurRadarApp() {
   );
 
   const fetchPermits = async (rd: RDCoordinate, radius: number) => {
+    const id = ++searchId.current;
     setFoundPermits([]);
+    setMissingYears([]);
     setLoading(true);
-    setLoadingStatus(t('laden...', 'loading...'));
-    const results = await Promise.all(
-      PERMIT_YEARS.map(y => fetchPermitsForYear(rd, radius, y))
-    );
-    setFoundPermits(results.flat());
+    const results = await Promise.allSettled(PERMIT_YEARS.map(async year => {
+      const records = await fetchPermitsForYear(rd, radius, year);
+      if (searchId.current === id && records.length) setFoundPermits(prev => [...prev, ...records]);
+    }));
+    if (id !== searchId.current) return;
+    setMissingYears(PERMIT_YEARS.filter((_, i) => results[i].status === 'rejected'));
     setLoading(false);
   };
 
@@ -298,7 +302,7 @@ function VerhuurRadarApp() {
                 />
               </div>
               <div className="flex-1 relative">
-                {foundPermits.length > 0 && (
+                {foundPermits.length > 0 && !loading && !missingYears.length && (
                   <div className="absolute top-4 right-4 z-[999] hidden sm:block">
                     <StatsWidget permits={foundPermits} />
                   </div>
@@ -337,7 +341,8 @@ function VerhuurRadarApp() {
                 onSelect={setSelectedLocationId}
                 selectedLocationId={selectedLocationId}
                 isLoading={loading}
-                loadingStatus={loadingStatus}
+                missingYears={missingYears}
+                onRetry={() => handleRadiusSearch(searchRadius)}
                 isMobileCollapsed={isMobileListCollapsed}
                 onToggleMobileCollapse={() => setIsMobileListCollapsed(prev => !prev)}
                 hasActiveAlert={ALERTS_ENABLED ? hasActiveAlert : undefined}

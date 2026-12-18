@@ -9,7 +9,8 @@ interface ResultListProps {
     onSelect: (id: string) => void;
     selectedLocationId?: string;
     isLoading?: boolean;
-    loadingStatus?: string;
+    missingYears: number[];
+    onRetry: () => void;
     isMobileCollapsed?: boolean;
     onToggleMobileCollapse?: () => void;
     hasActiveAlert?: boolean;
@@ -27,7 +28,8 @@ const ResultList: React.FC<ResultListProps> = ({
     onSelect,
     selectedLocationId,
     isLoading = false,
-    loadingStatus = "",
+    missingYears,
+    onRetry,
     isMobileCollapsed = false,
     onToggleMobileCollapse,
     hasActiveAlert = false,
@@ -87,6 +89,7 @@ const ResultList: React.FC<ResultListProps> = ({
 
     const isFiltered = filters && (!filters.showCurrentYear || !filters.showEarlierYears || filters.showYears.length < PERMIT_YEARS.length);
 
+    const unavailable = missingYears.length === PERMIT_YEARS.length;
     return (
         <div className="h-full bg-white flex flex-col">
             <div
@@ -94,7 +97,9 @@ const ResultList: React.FC<ResultListProps> = ({
                 onClick={() => { if (!window.matchMedia('(min-width: 768px)').matches) onToggleMobileCollapse?.(); }}
             >
                 <h2 className="font-semibold tabular-nums" aria-live="polite">
-                    {locations.length.toLocaleString(locale)} {locations.length === 1 ? t('adres', 'address') : t('adressen', 'addresses')}
+                    {unavailable || (missingYears.length && !locations.length)
+                        ? t('Resultaten', 'Results')
+                        : `${locations.length.toLocaleString(locale)} ${locations.length === 1 ? t('adres', 'address') : t('adressen', 'addresses')}`}
                 </h2>
                 <div className="flex items-center gap-1">
                     {filters && onFiltersChange && (
@@ -225,7 +230,16 @@ const ResultList: React.FC<ResultListProps> = ({
             </div>
 
             <div className={`min-h-0 flex-1 overflow-y-auto ${isMobileCollapsed ? 'hidden md:block' : ''}`}>
-                {locations.length === 0 && (
+                {isLoading && <p role="status" className="p-4 text-sm">{t('Meer jaren laden…', 'Loading more years…')}</p>}
+                {missingYears.length > 0 && (
+                    <div className="p-4 text-sm text-slate-700" role="status">
+                        <p>{unavailable
+                            ? t('Gegevens van Overheid.nl zijn tijdelijk niet beschikbaar.', 'Overheid.nl data is temporarily unavailable.')
+                            : t(`Gegevens ontbreken voor ${missingYears.join(', ')}.`, `Missing data for ${missingYears.join(', ')}.`)}</p>
+                        <button onClick={onRetry} className="mt-2 font-semibold underline underline-offset-4">{t('Opnieuw proberen', 'Try again')}</button>
+                    </div>
+                )}
+                {!isLoading && !missingYears.length && locations.length === 0 && (
                     <p className="px-4 py-5 text-sm text-slate-700">
                         {isFiltered
                             ? t('Geen adressen voor deze filters. Kies meer jaren of vergroot de straal.', 'No addresses match these filters. Select more years or increase the radius.')

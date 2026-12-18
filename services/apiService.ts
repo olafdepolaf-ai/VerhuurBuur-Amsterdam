@@ -222,23 +222,21 @@ export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: nu
         return fetchApi(`${OVERHEID_SRU_URL}?${params.toString()}`);
     };
 
-    try {
-        const firstXml = await fetchPage(1);
-        const firstResults = parseXMLResponse(firstXml, year, true);
-        const total = parseTotalRecords(firstXml);
+    const firstXml = await fetchPage(1);
+    const firstResults = parseXMLResponse(firstXml, year, true);
+    const total = parseTotalRecords(firstXml);
 
-        if (total <= PAGE_SIZE) {
-            cacheResults(firstResults);
-            return firstResults;
-        }
+    if (total <= PAGE_SIZE) {
+        cacheResults(firstResults);
+        return firstResults;
+    }
 
-        const starts: number[] = [];
-        for (let s = PAGE_SIZE + 1; s <= total; s += PAGE_SIZE) starts.push(s);
-        const rest = await Promise.all(starts.map(fetchPage));
-        const allResults = [...firstResults, ...rest.flatMap(xml => parseXMLResponse(xml, year, true))];
-        cacheResults(allResults);
-        return allResults;
-    } catch (error) { return []; }
+    const starts: number[] = [];
+    for (let s = PAGE_SIZE + 1; s <= total; s += PAGE_SIZE) starts.push(s);
+    const rest = await Promise.all(starts.map(fetchPage));
+    const allResults = [...firstResults, ...rest.flatMap(xml => parseXMLResponse(xml, year, true))];
+    cacheResults(allResults);
+    return allResults;
 };
 
 const validateAndFixRD = (rd: { x: number, y: number }): { x: number, y: number } | null => {
@@ -252,6 +250,10 @@ const parseXMLResponse = (xmlText: string, yearContext: number, requireCoordinat
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlText, "text/xml");
     const records = findAllNodesByLocalName(xmlDoc, "record");
+    if (findNodeByLocalName(xmlDoc, 'parsererror') || findNodeByLocalName(xmlDoc, 'diagnostic') ||
+        (!records.length && findNodeByLocalName(xmlDoc, 'numberOfRecords')?.textContent?.trim() !== '0')) {
+        throw new Error('Invalid SRU response');
+    }
     const results: PermitRecord[] = [];
     records.forEach((record, index) => {
         const identifier = findValueByLocalName(record, "identifier") || `unknown-${index}-${yearContext}`;
