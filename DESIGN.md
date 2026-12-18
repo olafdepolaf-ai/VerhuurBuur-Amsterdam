@@ -52,3 +52,7 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 ## Recent activity
 
 - Keep three clickable publications directly below the address search, even while the source is slow. Show dates, an external link to more publications and a short status while refreshing or if the update fails.
+
+## Neighbourhood statistics
+
+- Combine the latest complete calendar year and its neighbourhood comparisons in one summary. Keep counts right-aligned, retain the district and show the data date separately from the year being compared.

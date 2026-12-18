@@ -141,46 +141,45 @@ const StatisticsPage: React.FC = () => {
                     <LanguageSwitch />
                 </header>
 
-                <div className="pt-7 sm:pt-10">
-                    <a href={`/?lang=${language}`} className="text-sm font-semibold text-slate-600 hover:text-red-600">← {t('Terug naar de kaart', 'Back to the map')}</a>
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                        <span className="rounded-full border border-[#d75c2e]/40 bg-[#fff8ef] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#b84d26]">{t('Cijfers & inzicht', 'Figures & insight')}</span>
-                        <span className="text-xs font-medium text-slate-600">{t(`Gegevens t/m ${statistics.asOf}`, `Data through ${statistics.asOf}`)}</span>
+                <div className="pt-6 sm:pt-8">
+                    <div className="flex flex-wrap justify-between items-center gap-2 text-sm text-slate-700">
+                        <a href={`/?lang=${language}`} className="font-semibold hover:underline">← {t('Terug naar de kaart', 'Back to the map')}</a>
+                        <span className="text-xs">{t('Gegevens t/m', 'Data through')} <time dateTime={statistics.asOf}>{dateLabel(Number(statistics.asOf.replaceAll('-', '')))}</time></span>
                     </div>
-                    <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">{t('Vakantieverhuur per wijk', 'Holiday rental permits by neighbourhood')}</h1>
-                    <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-                        {t('Hoeveel publicaties over verleende vakantieverhuurvergunningen vallen in elk jaar? Bekijk de cijfers per wijk en klap een wijk open voor de buurten.',
-                            'How many notices of granted holiday rental permits fall in each year? Explore the figures by neighbourhood and expand one to see its smaller areas.')}
+                    <h1 className="mt-5 text-3xl font-semibold leading-tight text-balance sm:text-4xl">{t('Vakantieverhuur per wijk', 'Holiday rental permits by neighbourhood')}</h1>
+                    <p className="mt-2 text-sm leading-6 text-slate-700 sm:text-base">
+                        {t('Vergelijk publicaties over verleende vergunningen in Amsterdam per wijk en buurt.',
+                            'Compare published holiday rental permits across Amsterdam neighbourhoods and smaller areas.')}
                     </p>
-                    <a href="#wijktabel" className="mt-4 inline-flex text-sm font-bold text-[#b84d26] underline decoration-[#d75c2e]/40 underline-offset-4 hover:decoration-[#d75c2e]">{t('Bekijk de wijktabel ↓', 'Explore the area table ↓')}</a>
+                    <a href="#wijktabel" className="mt-3 inline-flex text-sm font-semibold text-red-800 underline underline-offset-4">{t('Bekijk de wijktabel ↓', 'Explore the area table ↓')}</a>
                 </div>
 
-                <section className="mt-7 rounded-2xl border border-[#17304d] bg-[#17304d] p-5 text-[#fffcf7] sm:p-7" aria-label={t('Amsterdam totaal', 'Amsterdam total')}>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f5c4a8]">{t(`Amsterdam in ${latestCompleteYear}`, `Amsterdam in ${latestCompleteYear}`)}</p>
-                    <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                            <strong className="text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">{fmt(cityCount)}</strong>
-                            <span className="max-w-44 text-sm leading-5 text-[#f8f3e8]">{t('publicaties over verleende vergunningen', 'notices of granted permits')}</span>
-                        </div>
-                        <div className="border-l-2 border-[#d75c2e] pl-3">
-                            <p className="text-2xl font-bold tabular-nums">{cityChangeLabel}</p>
-                            <p className="text-xs text-[#f8f3e8]">{t(`ten opzichte van ${previousYear}`, `compared with ${previousYear}`)}</p>
+                <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white tabular-nums" aria-labelledby="city-title">
+                    <div className="bg-slate-900 p-4 text-white sm:p-6">
+                        <h2 id="city-title" className="font-semibold sm:text-lg">{t(`Amsterdam in ${latestCompleteYear}`, `Amsterdam in ${latestCompleteYear}`)}</h2>
+                        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                            <p className="flex items-baseline gap-2">
+                                <strong className="text-4xl font-semibold sm:text-5xl">{fmt(cityCount)}</strong>
+                                <span className="text-sm">{t('publicaties', 'notices')}</span>
+                            </p>
+                            <p className="text-sm"><strong className="font-semibold text-red-200">{cityChangeLabel}</strong> {t(`ten opzichte van ${previousYear}`, `compared with ${previousYear}`)}</p>
                         </div>
                     </div>
-                </section>
-
-                <section aria-label={t('In het kort', 'At a glance')} className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {[
-                        { label: t(`Meeste in ${latestCompleteYear}`, `Most in ${latestCompleteYear}`), wijk: leader, detail: leader ? fmt(leader.counts[latestCompleteYear]) : '—' },
-                        { label: t(`Grootste stijging t.o.v. ${previousYear}`, `Largest increase vs ${previousYear}`), wijk: rising, detail: rising ? `+${fmt(change(rising))}` : '—' },
-                        { label: t(`Grootste daling t.o.v. ${previousYear}`, `Largest decrease vs ${previousYear}`), wijk: falling, detail: falling ? fmt(change(falling)) : '—' },
-                    ].map((item, index) => (
-                        <div key={item.label} className={`rounded-xl border border-slate-200 bg-[#fffcf7] px-4 py-4 sm:p-5 ${index === 0 ? 'col-span-2 sm:col-span-1' : ''}`}>
-                            <p className="text-[11px] font-bold uppercase leading-4 tracking-wide text-slate-600">{item.label}</p>
-                            <p className="mt-2 text-base font-bold leading-5 text-slate-900 sm:text-lg">{item.wijk?.name ?? '—'}</p>
-                            <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">{item.wijk?.district} · <strong className="font-bold text-[#b84d26]">{item.detail}</strong> {t('publicaties', 'notices')}</p>
-                        </div>
-                    ))}
+                    <dl className="divide-y divide-slate-200 px-4 sm:px-6">
+                        {[
+                            { label: t('Meeste publicaties', 'Most notices'), wijk: leader, detail: leader ? fmt(leader.counts[latestCompleteYear]) : '—' },
+                            { label: t(`Grootste stijging sinds ${previousYear}`, `Largest increase vs ${previousYear}`), wijk: rising, detail: rising ? `+${fmt(change(rising))}` : '—' },
+                            { label: t(`Grootste daling sinds ${previousYear}`, `Largest decrease vs ${previousYear}`), wijk: falling, detail: falling ? fmt(change(falling)) : '—' },
+                        ].map(item => (
+                            <div key={item.label} className="grid gap-1 py-3 text-sm sm:grid-cols-[15rem_1fr] sm:items-baseline">
+                                <dt className="text-xs text-slate-600 sm:text-sm">{item.label}</dt>
+                                <dd className="flex justify-between gap-3 font-semibold">
+                                    <span>{item.wijk?.name ?? '—'} <span className="font-normal text-slate-600">{item.wijk?.district}</span></span>
+                                    <span>{item.detail}</span>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
                 </section>
 
                 <AddressHistory />
