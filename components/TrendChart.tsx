@@ -9,7 +9,7 @@ interface TrendChartProps {
 
 const TrendChart: React.FC<TrendChartProps> = ({ currentYearRecordCount }) => {
   const [data, setData] = useState<TrendDataPoint[]>(trendData);
-  const [hoveredData, setHoveredData] = useState<TrendDataPoint | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
 
   useEffect(() => {
     const today = new Date();
@@ -41,61 +41,87 @@ const TrendChart: React.FC<TrendChartProps> = ({ currentYearRecordCount }) => {
 
   const displayData = data.slice(6);
   const maxCount = Math.max(...displayData.map(d => d.c));
+  const last = displayData.length - 1;
+  const index = selected ?? last;
+  const point = displayData[index];
+  const year = new Date().getFullYear();
+
+  const selectAtPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const position = Math.floor((event.clientX - left) / width * displayData.length);
+    setSelected(Math.max(0, Math.min(last, position)));
+  };
+
+  const handleKey = (event: React.KeyboardEvent) => {
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowDown': setSelected(Math.max(0, index - 1)); break;
+      case 'ArrowRight':
+      case 'ArrowUp': setSelected(Math.min(last, index + 1)); break;
+      case 'Home': setSelected(0); break;
+      case 'End': setSelected(last); break;
+      case 'Escape': setSelected(null); break;
+      default: return;
+    }
+    event.preventDefault();
+  };
 
   return (
-    <div className="w-full max-w-2xl mx-auto mt-8 bg-white rounded-xl border border-slate-200 p-6 text-left">
-      <div className="flex justify-between items-start mb-6">
-        <div>
-          <h3 className="text-lg font-bold text-slate-800">{t('Verleende vergunningen per maand', 'Granted permits per month')}</h3>
-        </div>
-        <div className="text-right min-w-[80px]">
-          {hoveredData ? (
+    <section className="mt-8 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 text-left tabular-nums">
+      <div className="flex items-start justify-between gap-3 mb-6">
+        <h3 className="font-semibold text-balance">{t('Verleende vergunningen per maand', 'Permits granted per month')}</h3>
+        <div className="text-right shrink-0 min-w-20 min-h-12">
+          {selected !== null || currentYearRecordCount != null ? (
             <>
-              <span className="text-2xl font-bold text-red-600 leading-none">{hoveredData.c.toLocaleString(locale)}</span>
-              <span className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">{formatTrendMonth(hoveredData.m)}</span>
-            </>
-          ) : currentYearRecordCount ? (
-            <>
-              <span className="text-2xl font-bold text-red-600 leading-none">{currentYearRecordCount.toLocaleString(locale)}</span>
-              <span className="block text-xs font-semibold text-slate-500 mt-1">{t(`${new Date().getFullYear()} registraties`, `${new Date().getFullYear()} records`)}</span>
+              <span className="block text-2xl font-semibold text-slate-900 leading-none">
+                {(selected !== null ? point.c : currentYearRecordCount)?.toLocaleString(locale)}
+              </span>
+              <span className="block text-xs text-slate-600 mt-1">
+                {selected !== null ? formatTrendMonth(point.m) : t(`Totaal ${year}`, `${year} total`)}
+              </span>
             </>
           ) : null}
         </div>
       </div>
 
-      <div className="relative h-40 w-full flex items-end gap-[2px]">
-        <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-[10px] text-slate-300 pointer-events-none pb-6">
-          <span>{maxCount.toLocaleString(locale)}</span>
-          <span>{Math.round(maxCount / 2).toLocaleString(locale)}</span>
-          <span>0</span>
-        </div>
-
-        <div className="flex-1 h-full flex items-end gap-[2px] ml-8 border-b border-slate-100 pb-2 relative">
-          {displayData.map((point, idx) => {
-            const heightPercentage = (point.c / maxCount) * 100;
-            const isYearStart = point.m.startsWith('Jan');
-            return (
+      <div className="relative ml-10 h-40 mb-6 text-xs text-slate-600">
+        {[maxCount, Math.round(maxCount / 2), 0].map((value, i) => (
+          <div key={i} className="absolute w-full border-t border-slate-200" style={{ top: `${i * 50}%` }}>
+            <span className="absolute right-full pr-2 -translate-y-1/2">{value.toLocaleString(locale)}</span>
+          </div>
+        ))}
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={t('Vergunningen per maand', 'Permits per month')}
+          aria-valuemin={0}
+          aria-valuemax={last}
+          aria-valuenow={index}
+          aria-valuetext={`${formatTrendMonth(point.m)}, ${point.c.toLocaleString(locale)}`}
+          className="relative flex h-full items-end touch-pan-y cursor-crosshair focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+          onKeyDown={handleKey}
+          onFocus={() => setSelected(previous => previous ?? last)}
+          onBlur={() => setSelected(null)}
+          onPointerDown={selectAtPointer}
+          onPointerMove={selectAtPointer}
+          onPointerLeave={event => {
+            if (event.pointerType === 'mouse') setSelected(null);
+          }}
+        >
+          {displayData.map(({ m, c }, i) => (
+            <div key={m} className="relative flex-1 h-full flex items-end justify-center">
               <div
-                key={idx}
-                className="relative flex-1 flex flex-col justify-end items-center h-full group/bar"
-                onMouseEnter={() => setHoveredData(point)}
-                onMouseLeave={() => setHoveredData(null)}
-              >
-                <div
-                  className="w-full bg-red-200 hover:bg-red-500 transition-colors rounded-t-sm"
-                  style={{ height: `${heightPercentage}%`, minHeight: point.c > 0 ? '2px' : '0' }}
-                />
-                {isYearStart && (
-                  <span className="absolute -bottom-6 text-[10px] font-semibold text-slate-400">
-                    {point.m.split(' ')[1]}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+                className={`w-[76%] ${selected === i ? 'bg-slate-900' : 'bg-red-600'}`}
+                style={{ height: `${c / maxCount * 100}%`, minHeight: c > 0 ? 2 : 0 }}
+              />
+              {m.startsWith('Jan') && (
+                <span className="absolute top-full mt-2">{m.split(' ')[1]}</span>
+              )}
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
