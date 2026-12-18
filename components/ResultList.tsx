@@ -131,7 +131,7 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 className="w-4 h-4 accent-red-600 cursor-pointer"
                                             />
                                             <span className="flex items-center gap-2 text-sm">
-                                                <span className="w-2.5 h-2.5 rounded-full bg-slate-400 flex-shrink-0" />
+                                                <span className="w-2.5 h-2.5 rounded-full bg-slate-600 flex-shrink-0" />
                                                 {t('Eerdere jaren', 'Earlier years')}
                                             </span>
                                         </label>

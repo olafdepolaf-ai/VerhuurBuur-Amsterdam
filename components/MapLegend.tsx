@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { CURRENT_YEAR } from '../constants';
 import { t } from '../language';
 
 const LayersIcon = () => (
@@ -7,46 +8,23 @@ const LayersIcon = () => (
     </svg>
 );
 
-const MapLegend: React.FC = () => {
-    const [isOpen, setIsOpen] = useState(false);
-
-    const cardClass = "bg-white/95 backdrop-blur border border-slate-200 rounded-lg shadow-xl";
-
-    if (!isOpen) {
-        return (
-            <div className="absolute bottom-6 left-4 z-[999]">
-                <button onClick={() => setIsOpen(true)} aria-label={t('Legenda openen', 'Open map legend')} className={`${cardClass} p-2 hover:bg-slate-50 flex items-center justify-center`}>
-                    <LayersIcon />
-                </button>
-            </div>
-        );
-    }
-
-    return (
-        <div className="absolute bottom-6 left-4 z-[999]">
-            <div className={`${cardClass} overflow-hidden`}>
-                <button onClick={() => setIsOpen(false)} className="flex items-center justify-between gap-4 w-full px-4 py-3 hover:bg-slate-50">
-                    <div className="flex items-center gap-2 font-bold text-sm">
-                        <LayersIcon />
-                        <span>{t('Legenda', 'Legend')}</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-slate-400 rotate-180">
-                        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                    </svg>
-                </button>
-                <div className="px-4 pb-4 pt-1 flex flex-col gap-2 text-xs border-t">
-                    <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-[#d75c2e] border border-white flex-shrink-0"></span>
-                        <span>{t(`Uit ${new Date().getFullYear()}`, `From ${new Date().getFullYear()}`)}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-slate-400 border border-white flex-shrink-0"></span>
-                        <span>{t('Eerdere jaren', 'Earlier years')}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
+const MapLegend: React.FC = () => (
+    <details className="absolute bottom-7 left-3 sm:left-4 z-[999] rounded-lg border border-slate-300 bg-white">
+        <summary className="flex items-center gap-2 min-h-10 px-3 cursor-pointer text-sm font-semibold rounded-lg hover:bg-slate-100 focus-visible:outline-2">
+            <LayersIcon />
+            {t('Legenda', 'Legend')}
+        </summary>
+        <ul className="border-t border-slate-200 p-3 space-y-2 text-sm">
+            <li className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-red-600" />
+                {t(`Uit ${CURRENT_YEAR}`, `From ${CURRENT_YEAR}`)}
+            </li>
+            <li className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-slate-600" />
+                {t('Eerdere jaren', 'Earlier years')}
+            </li>
+        </ul>
+    </details>
+);
 
 export default MapLegend;

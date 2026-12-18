@@ -327,9 +327,7 @@ function VerhuurRadarApp() {
                     onMapMoveEnd={handleMapMoveEnd}
                   />
                 )}
-                <div className="hidden sm:block">
-                  <MapLegend />
-                </div>
+                <MapLegend />
               </div>
             </div>
 

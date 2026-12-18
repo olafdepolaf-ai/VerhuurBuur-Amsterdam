@@ -57,8 +57,8 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         const map = mapRef.current;
         if (!map) return;
 
-        // User Marker (Red Pin)
-        const pinSvg = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="fill: #d75c2e;"><path d="M16,0A11.2,11.2,0,0,0,4.8,11.2c0,8.8,11.2,20.8,11.2,20.8S27.2,20,27.2,11.2A11.2,11.2,0,0,0,16,0Zm0,16a4.8,4.8,0,1,1,4.8-4.8A4.8,4.8,0,0,1,16,16Z"/><circle cx="16" cy="11.2" r="2.5" fill="#fff"/></svg>`;
+        // Distinguish the search centre from current-year registrations.
+        const pinSvg = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="fill: var(--color-slate-900); stroke: var(--color-white); stroke-width: 1.5;"><path d="M16,0A11.2,11.2,0,0,0,4.8,11.2c0,8.8,11.2,20.8,11.2,20.8S27.2,20,27.2,11.2A11.2,11.2,0,0,0,16,0Zm0,16a4.8,4.8,0,1,1,4.8-4.8A4.8,4.8,0,0,1,16,16Z"/><circle cx="16" cy="11.2" r="2.5" fill="#fff"/></svg>`;
         const icon = L.divIcon({
             html: pinSvg,
             className: '',
@@ -70,7 +70,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
             userMarkerRef.current.setLatLng(center);
             if (!map.hasLayer(userMarkerRef.current)) userMarkerRef.current.addTo(map);
         } else {
-            userMarkerRef.current = L.marker(center, { icon }).addTo(map);
+            userMarkerRef.current = L.marker(center, { icon, interactive: false, keyboard: false }).addTo(map);
         }
 
         // Radius Circle
@@ -97,6 +97,8 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         });
     }, [center, radiusM]);
 
+    const selectedMarker = useRef<string | undefined>(undefined);
+
     // 4. Update Permit Markers
     useEffect(() => {
         const map = mapRef.current;
@@ -110,21 +112,21 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         // Add new markers
         locations.forEach(loc => {
             const marker = L.circleMarker(loc.wgs84, {
-                radius: 5,
-                fillColor: loc.period === PermitPeriod.CURRENT_YEAR ? '#d75c2e' : '#94a3b8',
+                radius: 6,
+                fillColor: loc.period === PermitPeriod.CURRENT_YEAR ? 'var(--color-red-600)' : 'var(--color-slate-600)',
                 fillOpacity: 1,
-                color: '#ffffff', // White border
-                weight: 1,
+                color: 'var(--color-white)', // White border
+                weight: 1.5,
             }).addTo(map);
 
             marker.bindPopup(registrationDetails(loc.address, loc.permits.map(p => p.date.slice(0, 4))));
 
             marker.on('click', () => onMarkerClick(loc.address));
 
-            marker.on('mouseover', () => marker.setStyle({ color: '#334155', weight: 3 }));
+            marker.on('mouseover', () => marker.setStyle({ color: 'var(--color-slate-900)', weight: 3 }));
             marker.on('mouseout', () => {
-                if (loc.address !== selectedLocationId) {
-                    marker.setStyle({ color: '#ffffff', weight: 1 });
+                if (loc.address !== selectedMarker.current) {
+                    marker.setStyle({ color: 'var(--color-white)', weight: 1.5 });
                 }
             });
 
@@ -135,13 +137,13 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
 
     // 5. Update Selected Marker Style
     useEffect(() => {
-        // Fix: Use Object.keys to avoid type inference issues with Object.entries and remove redundant casting.
+        selectedMarker.current = selectedLocationId;
         Object.keys(markersRef.current).forEach(address => {
             const marker = markersRef.current[address];
             const isSelected = address === selectedLocationId;
             marker.setStyle({
-                color: isSelected ? '#334155' : '#ffffff',
-                weight: isSelected ? 3 : 1
+                color: isSelected ? 'var(--color-slate-900)' : 'var(--color-white)',
+                weight: isSelected ? 3 : 1.5
             });
             if (isSelected) {
                 marker.bringToFront();
@@ -150,7 +152,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
                 }
             }
         });
-    }, [selectedLocationId]);
+    }, [selectedLocationId, locations, language]);
 
 
     return <div ref={containerRef} className="w-full h-full" />;
