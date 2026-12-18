@@ -15,13 +15,13 @@ export default function AddressHistory() {
     })).reverse();
 
     return (
-        <section id="adressen" aria-labelledby="adressen-title" className="mt-8 rounded-2xl border border-slate-200 bg-[#fffcf7] p-4 sm:p-6">
+        <section id="adressen" aria-labelledby="adressen-title" className="mt-8 rounded-xl border border-slate-200 bg-[#fffcf7] p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b84d26]">Amsterdam · {firstYear}–{lastYear}</p>
-                    <h2 id="adressen-title" className="mt-1 text-xl font-bold sm:text-2xl">{t('Hoe vaak komt hetzelfde adres terug?', 'How often does the same address appear?')}</h2>
+                    <p className="text-sm text-slate-600">Amsterdam · {firstYear}–{lastYear}</p>
+                    <h2 id="adressen-title" className="mt-1 text-xl font-semibold sm:text-2xl">{t('Hoe vaak komt hetzelfde adres terug?', 'How often does the same address appear?')}</h2>
                 </div>
-                <label className="flex items-center gap-2 text-sm font-semibold">
+                <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     {t('Tel jaren', 'Count years')}
                     <select className="rounded-lg border border-slate-300 bg-[#fffcf7] px-3 py-2 focus-visible:outline-[#d75c2e]"
                         value={streak ? 'consecutive' : 'total'} onChange={event => setStreak(event.target.value === 'consecutive')}>
@@ -39,8 +39,8 @@ export default function AddressHistory() {
             <div aria-hidden="true" className="mt-6 grid grid-cols-5 gap-2 border-b border-slate-300 sm:gap-6">
                 {rows.map(({ label, count }) => (
                     <div key={label} className="flex h-44 flex-col items-center justify-end">
-                        <span className="mb-1 text-xs font-bold tabular-nums sm:text-base">{count.toLocaleString(locale)}</span>
-                        <div className="w-4/5 max-w-24 rounded-t-md bg-[#d75c2e]" style={{ height: `${count / peak * 80}%` }} />
+                        <span className="mb-1 text-xs font-semibold tabular-nums sm:text-base">{count.toLocaleString(locale)}</span>
+                        <div className="w-4/5 max-w-24 rounded-t-sm bg-red-600" style={{ height: `${count / peak * 80}%` }} />
                     </div>
                 ))}
             </div>
@@ -61,7 +61,7 @@ export default function AddressHistory() {
                         </tr>
                     ))}
                 </tbody>
-                <tfoot className="font-bold"><tr><th scope="row" className="p-2 text-left">{t('Totaal', 'Total')}</th><td className="p-2">{addresses.toLocaleString(locale)}</td><td className="p-2">{addresses ? '100%' : '—'}</td></tr></tfoot>
+                <tfoot className="font-semibold"><tr><th scope="row" className="p-2 text-left">{t('Totaal', 'Total')}</th><td className="p-2">{addresses.toLocaleString(locale)}</td><td className="p-2">{addresses ? '100%' : '—'}</td></tr></tfoot>
             </table>
             <p className="mt-3 text-xs leading-5 text-slate-600">{t(
                 'We vergelijken straat, huisnummer en toevoeging. Afwijkende schrijfwijzen kunnen de telling beïnvloeden. Een publicatie zegt niet of de vergunning nog geldig is of de woning is verhuurd.',

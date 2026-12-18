@@ -174,7 +174,7 @@ const StatisticsPage: React.FC = () => {
                             <div key={item.label} className="grid gap-1 py-3 text-sm sm:grid-cols-[15rem_1fr] sm:items-baseline">
                                 <dt className="text-xs text-slate-600 sm:text-sm">{item.label}</dt>
                                 <dd className="flex justify-between gap-3 font-semibold">
-                                    <span>{item.wijk?.name ?? '—'} <span className="font-normal text-slate-600">{item.wijk?.district}</span></span>
+                                    <span>{item.wijk?.name ?? '—'} · <span className="font-normal text-slate-600">{item.wijk?.district}</span></span>
                                     <span>{item.detail}</span>
                                 </dd>
                             </div>
@@ -185,18 +185,17 @@ const StatisticsPage: React.FC = () => {
                 <AddressHistory />
                 <FiveYearMap />
 
-                <section id="wijktabel" className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#fffcf7]" aria-labelledby="wijktabel-titel">
+                <section id="wijktabel" className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-[#fffcf7]" aria-labelledby="wijktabel-titel">
                     <div className="border-b border-slate-200 p-4 sm:p-6">
                         <div className="flex flex-wrap items-start justify-between gap-4">
                             <div>
-                                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b84d26]">{t('Per gebied', 'By area')}</p>
-                                <h2 id="wijktabel-titel" className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{t('Cijfers per wijk', 'Figures by neighbourhood')}</h2>
+                                <h2 id="wijktabel-titel" className="text-xl font-semibold text-slate-900 sm:text-2xl">{t('Cijfers per wijk', 'Figures by neighbourhood')}</h2>
                                 <p className="mt-1 text-sm text-slate-600">{t('Klik op een kolom om te sorteren. Open een wijk voor de buurten.', 'Select a column to sort. Open an area to see its smaller areas.')}</p>
                             </div>
-                            <span className="text-xs font-semibold text-[#b84d26]">{t('Gegevens t/m', 'Data through')} {dateLabel(Number(statistics.asOf.replaceAll('-', '')))}</span>
+                            <span className="text-xs text-slate-600">{t('Gegevens t/m', 'Data through')} {dateLabel(Number(statistics.asOf.replaceAll('-', '')))}</span>
                         </div>
-                        <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold text-[#17304d]">
-                            <label className="grid grow gap-1 sm:grow-0">
+                        <div className="mt-4 grid gap-3 text-sm font-semibold sm:grid-cols-[auto_1fr]">
+                            <label className="grid min-w-0 gap-1">
                                 {t('Vergelijk', 'Compare')}
                                 <select value={rolling ? 'rolling' : 'calendar'} onChange={event => {
                                     setRolling(event.target.value === 'rolling');
@@ -208,17 +207,17 @@ const StatisticsPage: React.FC = () => {
                             </label>
                             <label className="grid min-w-0 grow gap-1">
                                 {t('Zoek gebied', 'Search areas')}
-                                <input type="search" autoComplete="off" placeholder={t('Buurt, wijk, stadsdeel of stad', 'Area, neighbourhood, district or city')}
+                                <input type="search" autoComplete="off" placeholder={t('Buurt, wijk of stadsdeel', 'Neighbourhood or district')}
                                     value={search} onChange={event => {
                                         setSearch(event.target.value);
                                         setCollapsed(new Set());
-                                    }} className="min-w-0 rounded-lg border border-slate-300 bg-[#fffcf7] px-3 py-2 font-normal focus-visible:outline-[#d75c2e]" />
+                                    }} className="min-w-0 placeholder:text-slate-600 rounded-lg border border-slate-300 bg-[#fffcf7] px-3 py-2 font-normal focus-visible:outline-[#d75c2e]" />
                             </label>
                         </div>
-                        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-                            <div className="flex flex-wrap gap-2" role="group" aria-label={t('Weergave', 'Display')}>
-                                <button type="button" aria-pressed={!perThousand} onClick={() => setPerThousand(false)} className={`rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#d75c2e] ${!perThousand ? 'border-[#d75c2e] bg-[#fff8ef] text-[#b84d26]' : 'border-slate-300 text-slate-600 hover:border-slate-500'}`}>{t('Aantallen', 'Counts')}</button>
-                                <button type="button" aria-pressed={perThousand} onClick={() => setPerThousand(true)} className={`rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#d75c2e] ${perThousand ? 'border-[#d75c2e] bg-[#fff8ef] text-[#b84d26]' : 'border-slate-300 text-slate-600 hover:border-slate-500'}`}>{t('Per 1.000 woningen', 'Per 1,000 homes')}</button>
+                        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+                            <div className="inline-flex rounded-lg bg-slate-100 p-1" role="group" aria-label={t('Weergave', 'Display')}>
+                                <button type="button" aria-pressed={!perThousand} onClick={() => setPerThousand(false)} className={`rounded-md px-2 py-2 text-sm font-semibold sm:px-4 focus-visible:outline-2 focus-visible:outline-[#d75c2e] ${!perThousand ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-white'}`}>{t('Aantallen', 'Counts')}</button>
+                                <button type="button" aria-pressed={perThousand} onClick={() => setPerThousand(true)} className={`rounded-md px-2 py-2 text-sm font-semibold sm:px-4 focus-visible:outline-2 focus-visible:outline-[#d75c2e] ${perThousand ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-white'}`}>{t('Per 1.000 woningen', 'Per 1,000 homes')}</button>
                             </div>
                             <label className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700 sm:hidden">
                                 {t('Sorteer op', 'Sort by')}
@@ -227,13 +226,13 @@ const StatisticsPage: React.FC = () => {
                                 </select>
                             </label>
                         </div>
-                        <p className="mt-4 text-xs text-slate-600 sm:hidden">{t('De gekozen periode staat vooraan. Veeg opzij voor andere periodes →', 'The selected period comes first. Swipe the table for other periods →')}</p>
+                        <p className="mt-4 text-xs text-slate-700 sm:hidden">{t('De gekozen periode staat vooraan. Veeg opzij voor andere periodes →', 'The selected period comes first. Swipe the table for other periods →')}</p>
                     </div>
                     <div className="overflow-x-auto">
-                        <table className={`w-full table-fixed border-collapse text-sm ${rolling ? 'min-w-[930px]' : 'min-w-[600px]'}`}>
+                        <table className={`w-full table-fixed border-collapse text-sm ${rolling ? 'min-w-[824px] sm:min-w-[930px]' : 'min-w-[600px]'}`}>
                             <thead>
                                 <tr className="border-b border-slate-200 bg-[#f8f3e8] text-left text-slate-700">
-                                    <th scope="col" className="sticky left-0 z-10 w-40 bg-[#f8f3e8] p-3 font-semibold sm:w-64 sm:p-4">{t('Wijk (stadsdeel)', 'Neighbourhood (district)')}</th>
+                                    <th scope="col" className="sticky left-0 z-10 w-36 bg-[#f8f3e8] p-3 font-semibold sm:w-64 sm:p-4">{t('Wijk (stadsdeel)', 'Neighbourhood (district)')}</th>
                                     {displayPeriods.map(({ year, start, end }) => (
                                         <th key={year} scope="col" aria-sort={sortYear === year ? 'descending' : 'none'} className={`p-2 text-right font-semibold sm:p-3 ${sortYear === year ? 'bg-[#fdecd8] text-[#8b3a1a]' : ''}`}>
                                             <button type="button" aria-label={t(`Sorteer op ${periodLabel({ year, start, end })}`, `Sort by ${periodLabel({ year, start, end })}`)} aria-pressed={sortYear === year} onClick={() => setSortYear(year)} className="whitespace-nowrap rounded px-1 py-1 hover:text-[#b84d26] focus-visible:outline-2 focus-visible:outline-[#d75c2e]">
@@ -251,10 +250,10 @@ const StatisticsPage: React.FC = () => {
                                             <th scope="row" className="sticky left-0 z-10 bg-[#fffcf7] p-3 text-left font-medium sm:p-4">
                                                 <button type="button" aria-expanded={wijk.open} onClick={() => toggle(wijk)} className="flex min-h-9 items-center gap-2 text-left hover:text-[#b84d26] focus-visible:outline-2 focus-visible:outline-[#d75c2e]">
                                                     <span aria-hidden="true" className="w-3 shrink-0 text-[#d75c2e]">{wijk.open ? '▾' : '▸'}</span>
-                                                    <span className="font-semibold text-slate-900">{wijk.name}<span className="block text-xs font-normal text-slate-600">{wijk.district}</span></span>
+                                                    <span className="font-semibold text-slate-900 break-words min-w-0">{wijk.name}<span className="block text-xs font-normal text-slate-600">{wijk.district}</span></span>
                                                 </button>
                                             </th>
-                                            {displayPeriods.map(({ year }) => <td key={year} className={`p-2 text-right tabular-nums sm:p-3 ${sortYear === year ? 'bg-[#fff8ef] font-bold text-slate-900' : 'text-slate-700'}`}>{formatCell(wijk.counts[year], wijk.code, year)}</td>)}
+                                            {displayPeriods.map(({ year }) => <td key={year} className={`p-2 text-right tabular-nums sm:p-3 ${sortYear === year ? 'bg-[#fff8ef] font-semibold text-slate-900' : 'text-slate-700'}`}>{formatCell(wijk.counts[year], wijk.code, year)}</td>)}
                                         </tr>
                                         {wijk.open && [...wijk.buurten].sort((a, b) => b.counts[sortYear] - a.counts[sortYear]).map(buurt => (
                                             <tr key={buurt.buurtCode} className="border-b border-slate-100 bg-[#f8f3e8] text-slate-700">

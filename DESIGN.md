@@ -56,3 +56,4 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 ## Neighbourhood statistics
 
 - Combine the latest complete calendar year and its neighbourhood comparisons in one summary. Keep counts right-aligned, retain the district and show the data date separately from the year being compared.
+- Keep the period selector and search directly above the table. Group the two units in one control with an ink background on the active choice. Preserve the sticky area names when scrolling horizontally.
