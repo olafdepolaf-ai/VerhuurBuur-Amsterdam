@@ -23,6 +23,8 @@ I kept hearing about holiday rentals in my neighbourhood and wondered where the 
 - See monthly permit counts and background information about the data.
 - The neighbourhood table defaults to the last 12 months through the latest snapshot date. Switch to full calendar years if desired. Search the table by part of an area name and switch between counts and figures per 1,000 homes.
 
+See [the design notes](./DESIGN.md) for the screen-by-screen review and checks.
+
 ### Run locally
 
 Node.js 18+ is required.
@@ -75,6 +77,8 @@ De homepage toont direct de drie laatst bekende vergunningen uit de browser of, 
 Bij kaartzoekopdrachten verschijnen resultaten per jaar zodra ze beschikbaar zijn. Per SRU-verzoek geldt een time-out van 15 seconden. Bij uitval toont de lijst de ontbrekende jaren of een storingsmelding met de optie opnieuw te proberen.
 
 De wijktabel opent standaard met de laatste twaalf maanden tot en met de gegevensupdate. Je kunt ook hele kalenderjaren vergelijken.
+
+De [ontwerpnotities](./DESIGN.md) beschrijven de aanpak, de keuzes per scherm en de controles op mobiel en desktop.
 
 ### Privacy en planning
 

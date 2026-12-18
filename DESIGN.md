@@ -1,34 +1,23 @@
-## Overview
+# VerhuurBuur design
 
-Design tokens extracted from CSSOM frequency analysis without LLM interpretation.
+## How we reviewed the interface
 
-## Colors
-- **Color-1** (#17304d): Frequency rank #1 (157 occurrences)
-- **Color-2** (#5f6f7f): Frequency rank #2 (20 occurrences)
-- **Color-3** (#fffcf7): Frequency rank #3 (14 occurrences)
-- **Color-4** (#d75c2e): Frequency rank #4 (10 occurrences)
-- **Color-5** (#fff8ef): Frequency rank #5 (6 occurrences)
-- **Color-6** (#000000): Frequency rank #6 (6 occurrences)
-- **Color-7** (#9d968e): Frequency rank #7 (2 occurrences)
-- **Color-8** (#0000ee): Frequency rank #8 (2 occurrences)
+We used [Unslop](https://github.com/heydamir/unslop) to review the homepage, address map, results list and neighbourhood statistics one screen at a time. We started with screenshots of the running app and identified specific problems, including clipped search text, invisible search boundaries on phones, empty year boxes and a crowded statistics summary.
 
-## Typography
+We made small changes in separate commits, starting with spacing and readability, then checking interaction and data states. When the permit service stopped responding, the homepage lost its recent activity list. We kept that list visible during refresh and made incomplete map results explicit. The [README](./README.md) describes the fallback data, timeouts and remaining work.
 
-Mixes Avenir Next and Arial for visual contrast. Weight range spans regular, bold. Sizes range from 13.3333px to 16px.
+## Visual language
 
-## Elevation
+- The [NYC Transit Time Cartogram](https://castrio.me/nyc/) informed the paper and ink palette. Keep the two radial washes over the linen gradient from `#f8f3e8` to `#f4edde`.
+- Use ink `#17304d` for text, rust `#d75c2e` for highlights and warm white `#fffcf7` for surfaces. Use darker rust for small text and buttons with white labels. Aim for at least 4.5:1 contrast for normal text.
+- Set text in Avenir Next with Avenir and Arial fallbacks. Use tabular figures for counts and dates. Separate surfaces with borders and avoid shadows.
 
-This design uses no shadows. Depth is conveyed through border contrast and surface color variation.
+## Checks for future changes
 
-## Components
-
-(none detected)
-
-## Do's and Don'ts
-- Do maintain consistent spacing using the base grid
-- Do use the primary color only for the single most important action per screen
-- Don't mix rounded and sharp corners in the same view
-- Do maintain WCAG AA contrast ratios (4.5:1 for normal text)
+1. Run `npm run check` and `python3 -m unittest scripts.test_statistics` from the project root.
+2. Compare the affected screen before and after in Dutch and English. Include a narrow phone, a tablet and a desktop. We used 320, 375, 768 and 1280 CSS pixels across the review.
+3. Check keyboard focus, touch targets, wrapping and horizontal scrolling. Verify the selected period fits beside the sticky area name.
+4. Test a first visit, a saved list, a delayed update, an invalid response and partial or complete outages. We simulated failures and recovery in a local browser. Treat live service availability as a separate check.
 
 ## VerhuurBuur home
 
