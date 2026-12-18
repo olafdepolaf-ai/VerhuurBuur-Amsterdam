@@ -30,7 +30,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
     return (
         <div className="flex-1 overflow-y-auto">
             <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-[3500]"><LanguageSwitch /></div>
-            <div className="min-h-full flex flex-col items-center p-6">
+            <div className="min-h-full flex flex-col items-center px-4 py-6 sm:px-6">
                 <div className="w-full max-w-2xl text-center flex-grow pt-10 mx-auto">
                     <div className="mb-6 flex items-center justify-center gap-3">
                         <VerhuurRadarIcon className="w-10 h-10 sm:w-16 sm:h-16" />
@@ -39,8 +39,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
                             <span className="text-red-600">Buur</span>
                         </h1>
                     </div>
-                    <h2 className="text-lg text-slate-600 mb-8 font-normal">
-                        {t('Ontdek vergunningen voor vakantieverhuur bij jou in de buurt in Amsterdam', 'Explore holiday rental permits near you in Amsterdam')}
+                    <h2 className="text-base sm:text-lg text-slate-700 mb-6 text-balance font-normal">
+                        {t('Bekijk vergunningen voor vakantieverhuur in jouw Amsterdamse buurt', 'Find holiday rental permits in your Amsterdam neighbourhood')}
                     </h2>
                     <AddressSearch
                         onAddressSelect={onAddressSelect}

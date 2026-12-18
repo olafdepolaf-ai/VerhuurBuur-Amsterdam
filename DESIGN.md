@@ -29,3 +29,8 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 - Do use the primary color only for the single most important action per screen
 - Don't mix rounded and sharp corners in the same view
 - Do maintain WCAG AA contrast ratios (4.5:1 for normal text)
+
+## VerhuurBuur home
+
+- Keep the radar mark, Avenir Next, paper gradients and ink text. Allow 16px side margins on phones and 24px on larger screens.
+- Use a short address prompt and a 48px search field on phones, 56px on desktop. Use dark rust behind white button text and an ink outline for focus. Separate suggestions with a border.

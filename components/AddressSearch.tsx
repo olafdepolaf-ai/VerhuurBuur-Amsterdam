@@ -121,24 +121,24 @@ const AddressSearch: React.FC<AddressSearchProps> = ({ onAddressSelect, isCompac
 
     return (
         <div ref={wrapperRef} className={`relative w-full ${isCompact ? '' : 'max-w-2xl mx-auto'}`}>
-            <form onSubmit={handleSubmit} className={`flex w-full rounded-xl bg-white border border-slate-200 overflow-hidden ${isCompact ? 'h-10 shadow-none' : 'h-14 shadow-lg'}`}>
-                <input ref={inputRef} type="text" value={query} onChange={e => { setQuery(e.target.value); setSearchError(''); }} onKeyDown={handleKeyDown} placeholder={t('Zoeken op adres of postcode', 'Search by address or postcode')} aria-label={t('Zoeken op adres of postcode', 'Search by address or postcode')} className={`w-full h-full bg-transparent outline-none text-slate-900 placeholder-slate-400 ${isCompact ? 'px-3 text-sm' : 'px-6 text-lg'}`} autoComplete="off" />
+            <form onSubmit={handleSubmit} className={`flex w-full rounded-xl bg-white border border-slate-200 overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-900 ${isCompact ? 'h-10' : 'h-12 sm:h-14'}`}>
+                <input ref={inputRef} type="text" value={query} onChange={e => { setQuery(e.target.value); setSearchError(''); }} onKeyDown={handleKeyDown} placeholder={t('Adres of postcode', 'Address or postcode')} aria-label={t('Zoeken op adres of postcode', 'Search by address or postcode')} className={`flex-1 min-w-0 h-full bg-transparent outline-none text-slate-900 placeholder:text-slate-600 ${isCompact ? 'px-3 text-sm' : 'px-3 text-base sm:px-5 sm:text-lg'}`} autoComplete="off" />
                 {onClear && query ? (
                     <button type="button" onClick={handleClear} aria-label={t('Zoekveld wissen', 'Clear search')} className="bg-slate-100 hover:bg-slate-200 w-10 flex items-center justify-center"><div className="rounded-full p-1 border border-slate-900"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3 text-slate-900"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg></div></button>
                 ) : (
-                    <button type="submit" disabled={isLoading} className="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white font-bold px-6 flex items-center justify-center"><svg className={`animate-spin h-5 w-5 ${isLoading ? '' : 'hidden'}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span className={isLoading ? 'hidden' : ''}>{t('Zoek', 'Search')}</span></button>
+                    <button type="submit" disabled={isLoading} className="bg-red-700 hover:bg-red-800 disabled:bg-red-400 text-white font-semibold px-4 sm:px-6 focus-visible:outline-2 focus-visible:-outline-offset-4 flex items-center justify-center"><svg className={`animate-spin h-5 w-5 ${isLoading ? '' : 'hidden'}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span className={isLoading ? 'hidden' : ''}>{t('Zoek', 'Search')}</span></button>
                 )}
             </form>
             {searchError && <p role="alert" className="mt-2 text-sm text-red-700">{searchError}</p>}
             {isOpen && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 max-h-72 overflow-y-auto z-[4000]">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-slate-300 max-h-72 overflow-y-auto z-[4000]">
                     <ul className="divide-y divide-slate-50">
                         {suggestions.map((item, index) => <li key={item.id}><button type="button" onClick={() => handleSelect(item)} className={`w-full px-4 py-3 text-left ${index === focusedIndex ? 'bg-red-50' : 'hover:bg-red-50'}`}>{item.weergavenaam}</button></li>)}
                     </ul>
                 </div>
             )}
             {showLocationOption && !isOpen && onUseLocation && !query && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-[4000]">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-slate-300 overflow-hidden z-[4000]">
                     <button type="button" onClick={() => { if (onUseLocation) onUseLocation(); setShowLocationOption(false); }} className="px-4 py-3 cursor-pointer text-left hover:bg-slate-50 flex items-center gap-3 text-red-600 font-medium transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                             <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
