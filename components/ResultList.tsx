@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { GroupedLocation, MapFilters, PermitRecord } from '../types';
 import { PERMIT_YEARS, CURRENT_YEAR, MIN_SEARCH_RADIUS_M, MAX_SEARCH_RADIUS_M } from '../constants';
 import { BellActiveIcon, BellInactiveIcon, ChevronDownIcon, FunnelIcon } from './Icons';
-import { t } from '../language';
+import { locale, t } from '../language';
 
 interface ResultListProps {
     locations: GroupedLocation[];
@@ -70,9 +70,9 @@ const ResultList: React.FC<ResultListProps> = ({
     }, []);
 
     if (isLoading && locations.length === 0) return (
-        <div className="h-full bg-white/80 flex flex-col items-center justify-center p-8">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mb-4"></div>
-            <div className="text-slate-500 font-medium">{t('Resultaten laden...', 'Loading results...')}</div>
+        <div className="h-full bg-white flex gap-3 items-center justify-center text-sm">
+            <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-200 border-t-red-700"></div>
+            <div role="status" className="text-slate-700">{t('Resultaten laden…', 'Loading results…')}</div>
         </div>
     );
 
@@ -87,12 +87,14 @@ const ResultList: React.FC<ResultListProps> = ({
     const isFiltered = filters && (!filters.showCurrentYear || !filters.showEarlierYears || filters.showYears.length < PERMIT_YEARS.length);
 
     return (
-        <div className="h-full bg-white/80 backdrop-blur-sm flex flex-col">
+        <div className="h-full bg-white flex flex-col">
             <div
-                className="flex-none bg-white/90 border-b border-slate-200 px-4 h-14 flex items-center justify-between"
+                className="flex-none bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between"
                 onClick={onToggleMobileCollapse}
             >
-                <h2 className="font-bold text-lg whitespace-nowrap">{locations.length} {t('adressen gevonden', 'addresses found')}</h2>
+                <h2 className="font-semibold tabular-nums" aria-live="polite">
+                    {locations.length.toLocaleString(locale)} {locations.length === 1 ? t('adres', 'address') : t('adressen', 'addresses')}
+                </h2>
                 <div className="flex items-center gap-1">
                     {filters && onFiltersChange && (
                         <div ref={filterRef} className="relative">
@@ -208,6 +210,13 @@ const ResultList: React.FC<ResultListProps> = ({
                 </div>
             </div>
 
+            {locations.length === 0 && (
+                <p className="px-4 py-5 text-sm text-slate-700">
+                    {isFiltered
+                        ? t('Geen adressen voor deze filters. Kies meer jaren of vergroot de straal.', 'No addresses match these filters. Select more years or increase the radius.')
+                        : t('Geen adressen gevonden. Vergroot de zoekstraal of zoek in een ander gebied.', 'No addresses found. Increase the radius or search another area.')}
+                </p>
+            )}
             <ul className="flex-1 overflow-y-auto divide-y divide-slate-200">
                 {sortedLocations.map(loc => {
                     const permitsByYear = new Map<string, PermitRecord>(
@@ -216,26 +225,27 @@ const ResultList: React.FC<ResultListProps> = ({
                     const isSearched = searchedAddress && loc.address === searchedAddress;
                     const isSelected = selectedLocationId === loc.address;
 
-                    let rowClasses = 'border-l-transparent hover:bg-slate-200/40';
-                    if (isSearched && isSelected) {
-                        rowClasses = 'bg-blue-100 border-blue-600';
-                    } else if (isSearched) {
-                        rowClasses = 'bg-blue-50 border-blue-400 hover:bg-blue-100';
-                    } else if (isSelected) {
-                        rowClasses = 'bg-slate-100 border-slate-600';
-                    }
-
                     return (
                         <li
                             key={loc.address}
                             id={`loc-${loc.address}`}
-                            onClick={() => onSelect(loc.address)}
-                            onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(loc.address); } }}
-                            role="button"
-                            tabIndex={0}
-                            className={`px-6 py-4 cursor-pointer border-l-4 ${rowClasses}`}
+                            className={`relative px-4 pt-3 pb-2 ${isSelected ? 'bg-slate-100' : 'hover:bg-red-50'}`}
                         >
-                            <h3 className="font-medium break-words">{loc.address}</h3>
+                            <h3>
+                                <button
+                                    type="button"
+                                    onClick={() => onSelect(loc.address)}
+                                    aria-current={isSelected || undefined}
+                                    className="flex w-full items-start gap-2 text-left font-semibold leading-5 cursor-pointer after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+                                >
+                                    <span className="flex-1 min-w-0 break-words">{loc.address}</span>
+                                    {(isSelected || isSearched) && (
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-slate-900">
+                                            <path fillRule="evenodd" d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                                        </svg>
+                                    )}
+                                </button>
+                            </h3>
                             <div className="flex flex-wrap gap-x-1 text-sm tabular-nums">
                                 {PERMIT_YEARS.map(year => {
                                     const permit = permitsByYear.get(String(year));
@@ -247,8 +257,7 @@ const ResultList: React.FC<ResultListProps> = ({
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={t(`Publicatie ${year} voor ${loc.address}`, `Publication for ${loc.address} in ${year}`)}
-                                            onClick={e => e.stopPropagation()}
-                                            className={`inline-flex items-center min-h-8 min-w-9 underline underline-offset-4 decoration-1 hover:decoration-2 focus-visible:outline-2 ${year === CURRENT_YEAR ? 'text-red-800 font-semibold' : 'text-slate-700'}`}
+                                            className={`relative inline-flex items-center min-h-8 min-w-9 underline underline-offset-4 decoration-1 hover:decoration-2 focus-visible:outline-2 ${year === CURRENT_YEAR ? 'text-red-800 font-semibold' : 'text-slate-700'}`}
                                         >
                                             {year}
                                         </a>
