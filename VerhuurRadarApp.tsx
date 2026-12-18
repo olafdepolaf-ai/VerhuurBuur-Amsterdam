@@ -37,8 +37,8 @@ function VerhuurRadarApp() {
   const [selectedLocationId, setSelectedLocationId] = useState<string | undefined>();
   const [userLocation, setUserLocation] = useState<LatLngCoordinate | null>(null);
   const [mapCenter, setMapCenter] = useState<LatLngCoordinate | null>(null);
-  const [showSearchHere, setShowSearchHere] = useState(false);
-  const [lastSearchedCenter, setLastSearchedCenter] = useState<LatLngCoordinate | null>(null);
+  const showSearchHere = userLocation && mapCenter &&
+    Math.hypot(mapCenter.lat - userLocation.lat, mapCenter.lng - userLocation.lng) > MAP_MOVE_THRESHOLD_DEG;
   const [recentPermits, setRecentPermits] = useState<PermitRecord[]>([]);
   const [currentYearRecordCount, setCurrentYearRecordCount] = useState<number | null>(null);
   const [isMobileListCollapsed, setIsMobileListCollapsed] = useState(false);
@@ -112,8 +112,6 @@ function VerhuurRadarApp() {
     if (wgs) {
       setUserLocation(wgs);
       setMapCenter(wgs);
-      setLastSearchedCenter(wgs);
-      setShowSearchHere(false);
     }
     setCurrentAddress({
       id: 'loc',
@@ -154,17 +152,6 @@ function VerhuurRadarApp() {
       setLoading(false);
       alert(t('Locatie ophalen mislukt.', 'Could not get your location.'));
     });
-  };
-
-  const handleMapMoveEnd = (center: LatLngCoordinate) => {
-    setMapCenter(center);
-    if (lastSearchedCenter) {
-      const dist = Math.sqrt(
-        Math.pow(center.lat - lastSearchedCenter.lat, 2) +
-        Math.pow(center.lng - lastSearchedCenter.lng, 2)
-      );
-      if (dist > MAP_MOVE_THRESHOLD_DEG) setShowSearchHere(true);
-    }
   };
 
   const handleSearchHere = () => {
@@ -256,7 +243,7 @@ function VerhuurRadarApp() {
         />
       ) : (
         <div className="flex flex-col h-full">
-          <header className="flex-none bg-white/85 backdrop-blur-sm border-b border-slate-200 h-16 px-4 flex items-center justify-between z-[3000]">
+          <header className="flex-none bg-white md:border-b border-slate-200 h-14 md:h-16 px-4 flex gap-4 items-center justify-between z-[3000]">
             <div onClick={handleReset} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleReset(); } }} role="button" tabIndex={0} aria-label={t('Terug naar startpagina', 'Back to homepage')} className="cursor-pointer flex items-center gap-3">
               <VerhuurRadarIcon className="w-8 h-8" />
               <span className="font-bold text-xl">
@@ -288,7 +275,7 @@ function VerhuurRadarApp() {
 
           <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             <div className="flex flex-col flex-1">
-              <div className="md:hidden p-2 bg-white/85 backdrop-blur-sm border-b border-slate-200 relative z-[2500]">
+              <div className="md:hidden px-4 pb-2 bg-white border-b border-slate-200 relative z-[2500]">
                 <AddressSearch
                   onAddressSelect={handleAddressSelect}
                   isCompact
@@ -304,10 +291,10 @@ function VerhuurRadarApp() {
                   </div>
                 )}
                 {showSearchHere && (
-                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000]">
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-[1000]">
                     <button
                       onClick={handleSearchHere}
-                      className="bg-white text-slate-900 px-4 py-2 rounded-full shadow-lg font-semibold flex items-center gap-2 hover:bg-slate-50 border border-slate-200 transition-all"
+                      className="bg-white text-slate-900 px-3 min-h-10 rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-slate-100 border border-slate-300 focus-visible:outline-2"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-red-600">
                         <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
@@ -324,7 +311,7 @@ function VerhuurRadarApp() {
                     onMarkerClick={setSelectedLocationId}
                     selectedLocationId={selectedLocationId}
                     isMobileListCollapsed={isMobileListCollapsed}
-                    onMapMoveEnd={handleMapMoveEnd}
+                    onMapMoveEnd={setMapCenter}
                   />
                 )}
                 <MapLegend />

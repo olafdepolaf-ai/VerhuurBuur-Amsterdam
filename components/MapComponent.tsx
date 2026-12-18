@@ -25,7 +25,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
     useEffect(() => {
         if (!containerRef.current || mapRef.current) return;
 
-        mapRef.current = L.map(containerRef.current, { zoomControl: false }).setView([center.lat, center.lng], 18);
+        mapRef.current = L.map(containerRef.current, { zoomControl: false, zoomSnap: 0.25 }).setView([center.lat, center.lng], 18);
         addBaseMap(mapRef.current);
 
         if (mapRef.current.getPane('popupPane')) {
@@ -155,7 +155,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
     }, [selectedLocationId, locations, language]);
 
 
-    return <div ref={containerRef} className="w-full h-full" />;
+    return <div ref={containerRef} className="address-map w-full h-full" />;
 };
 
 export default MapComponent;
