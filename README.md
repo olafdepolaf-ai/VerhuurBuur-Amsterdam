@@ -70,6 +70,8 @@ Ik hoorde in mijn buurt steeds vaker over vakantieverhuur en vroeg me af waar de
 
 Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#adressen) telt adressen met een publicatie in het laatste gegevensjaar. Kies het aantal jaren in totaal of de aaneengesloten reeks terug vanaf dat jaar. De [kaart onder de grafiek](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#vijfjaarskaart) toont alleen de adressen die in alle vijf jaren voorkomen. Beweeg over een stip of tik erop voor het adres en de registratiejaren.
 
+De homepage toont direct de drie laatst bekende vergunningen uit de browser of, bij een eerste bezoek, uit `data/recentPermits.json`. Bij het openen van de homepage controleert de app de SRU-bron opnieuw. Alleen een volledige lijst van drie adressen met publicatiedatums vervangt de lokale kopie. Bij een storing blijft de lijst zichtbaar met een melding. Werk het meegeleverde bestand bij met drie gecontroleerde publicaties in aflopende datumvolgorde bij een nieuwe momentopname.
+
 De wijktabel opent standaard met de laatste twaalf maanden tot en met de gegevensupdate. Je kunt ook hele kalenderjaren vergelijken.
 
 ### Privacy en planning

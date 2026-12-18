@@ -1,4 +1,5 @@
 import { AddressResult, PermitRecord, RDCoordinate } from "../types";
+import recentSnapshot from '../data/recentPermits.json';
 import { rdToWgs84, wgs84ToRd } from "./geoService";
 
 
@@ -50,7 +51,7 @@ function saveToCache<T>(key: string, data: T) {
 }
 
 const fetchApi = async (targetUrl: string): Promise<string> => {
-    const response = await fetch(targetUrl);
+    const response = await fetch(targetUrl, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return await response.text();
 };
@@ -114,22 +115,37 @@ export const lookupAddress = async (id: string): Promise<AddressResult | null> =
     } catch (error) { return null; }
 };
 
-export const fetchRecentPermits = async (): Promise<PermitRecord[]> => {
-    const cacheKey = `recent_permits_v3`;
-    const cached = getFromCache<PermitRecord[]>(cacheKey, 6 * 3600);
-    if (cached) return cached;
+const recentKey = 'recent_permits_v3';
+export type RecentPermit = Pick<PermitRecord, 'address' | 'date'>;
+
+function completeList(rows: RecentPermit[]) {
+    return Array.isArray(rows) && rows.length === 3 && rows.every(row =>
+        typeof row?.address === 'string' && row.address.trim() && row.address !== 'Adres onbekend' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(Date.parse(row.date))
+    );
+}
+
+export function lastKnownPermits(): RecentPermit[] {
+    const cached = getFromCache<RecentPermit[]>(recentKey, Infinity);
+    return cached && completeList(cached) && cached[0].date >= recentSnapshot[0].date
+        ? cached : recentSnapshot;
+}
+
+export const fetchRecentPermits = async (): Promise<RecentPermit[]> => {
     const center = { x: 121500, y: 487000 };
     const radiusKm = 15;
     const startDate = `${new Date().getFullYear() - 1}-01-01`;
     const cqlQuery = `c.product-area="officielepublicaties" AND w.locatiepunt within/rijksdriehoek "${center.x} ${center.y} ${radiusKm}" AND dt.creator=="Amsterdam" AND dt.modified>=${startDate} AND dt.title="Besluit vakantieverhuur vergunning Verleend" sortBy dt.modified/sort.descending`.replace(/\s+/g, ' ').trim();
     const params = new URLSearchParams({ operation: 'searchRetrieve', version: '1.2', recordSchema: 'gzd', query: cqlQuery, maximumRecords: '3' });
     const targetUrl = `${OVERHEID_SRU_URL}?${params.toString()}`;
-    try {
-        const xmlText = await fetchApi(targetUrl);
-        const results = parseXMLResponse(xmlText, new Date().getFullYear(), false);
-        saveToCache(cacheKey, results);
-        return results;
-    } catch (error) { return []; }
+    const xmlText = await fetchApi(targetUrl);
+    const results = parseXMLResponse(xmlText, new Date().getFullYear(), false)
+        .map(({ address, date }) => ({ address, date }));
+    if (!completeList(results) || results[0].date < lastKnownPermits()[0].date) {
+        throw new Error('Incomplete or outdated recent publications');
+    }
+    saveToCache(recentKey, results);
+    return results;
 };
 
 export const fetchCurrentYearPermitCount = async (): Promise<number | null> => {
@@ -242,6 +258,7 @@ const parseXMLResponse = (xmlText: string, yearContext: number, requireCoordinat
         const rawTitle = findValueByLocalName(record, "title") || "Onbekende vergunning";
         let url = identifier.startsWith('http') ? identifier : `https://zoek.officielebekendmakingen.nl/${identifier}.html`;
         let dateStr = (findValueByLocalName(record, "modified") || `${yearContext}-01-01`).split("T")[0];
+        if (!requireCoordinates && (!findValueByLocalName(record, "modified") || rawTitle === "Onbekende vergunning")) return;
         let address = rawTitle.replace(/Besluit vakantieverhuur vergunning Verleend/i, "").trim().replace(/^,/, '').trim() || "Adres onbekend";
         let rd: { x: number, y: number } | null = null;
         let wgs: { lat: number, lng: number } | null = null;

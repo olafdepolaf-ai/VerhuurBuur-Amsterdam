@@ -3,14 +3,16 @@ import AddressSearch from './AddressSearch';
 import FAQSection from './FAQSection';
 import TrendChart from './TrendChart';
 import { AmsterdamHeartIcon, VerhuurRadarIcon } from './Icons';
-import { AddressResult, PermitRecord } from '../types';
+import { AddressResult } from '../types';
+import type { RecentPermit } from '../services/apiService';
 import { language, locale, t } from '../language';
 import LanguageSwitch from './LanguageSwitch';
 
 const OVERHEID_SEARCH_URL = "https://zoek.officielebekendmakingen.nl/resultaten?q=(c.product-area==%22officielepublicaties%22)and(((w.publicatienaam==%22Tractatenblad%22))or((w.publicatienaam==%22Staatsblad%22))or((w.publicatienaam==%22Staatscourant%22))or((w.publicatienaam==%22Gemeenteblad%22))or((w.publicatienaam==%22Provinciaal%20blad%22))or((w.publicatienaam==%22Waterschapsblad%22))or((w.publicatienaam==%22Blad%20gemeenschappelijke%20regeling%22)))and(cql.textAndIndexes=%22vakantieverhuur%22%20and%20cql.textAndIndexes=%22amsterdam%22)%20AND%20dt.creator==%22Amsterdam%22&zv=vakantieverhuur+amsterdam&pg=10&col=AlleBekendmakingen&svel=Publicatiedatum&svol=Aflopend&sf=po%7cAmsterdam";
 
 interface LandingPageProps {
-    recentPermits: PermitRecord[];
+    recentPermits: RecentPermit[];
+    recentStatus: 'updating' | 'ready' | 'offline';
     currentYearRecordCount: number | null;
     onAddressSelect: (addr: AddressResult) => void;
     onUseLocation: () => void;
@@ -19,13 +21,14 @@ interface LandingPageProps {
 
 const LandingPage: React.FC<LandingPageProps> = ({
     recentPermits,
+    recentStatus,
     currentYearRecordCount,
     onAddressSelect,
     onUseLocation,
     onRecentPermitClick,
 }) => {
     const formatDate = (d: string) =>
-        new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+        new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
     return (
         <div className="flex-1 overflow-y-auto">
@@ -46,39 +49,44 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         onAddressSelect={onAddressSelect}
                         onUseLocation={onUseLocation}
                     />
-                    {recentPermits.length > 0 && (
-                        <section className="mt-8 text-left">
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                                <h3 className="font-semibold">{t('Laatst verleend', 'Recently granted')}</h3>
-                                <a
-                                    href={OVERHEID_SEARCH_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title={t('Bekijk alle vergunningen op Officiële Bekendmakingen', 'View all permits on the official Dutch publication site')}
-                                    className="inline-flex items-center gap-1 py-1 text-sm text-slate-700 hover:underline focus-visible:outline-2"
-                                >
-                                    {t('Bron', 'Source')}
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5" />
-                                    </svg>
-                                </a>
-                            </div>
-                            <ul className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
-                                {recentPermits.map(p => (
-                                    <li key={p.id}>
-                                        <button
-                                            type="button"
-                                            onClick={() => onRecentPermitClick(p.address)}
-                                            className="flex w-full min-h-12 items-center justify-between gap-3 px-4 sm:px-6 py-3 text-left text-sm cursor-pointer hover:bg-red-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
-                                        >
-                                            <span className="font-semibold break-words min-w-0">{p.address}</span>
-                                            <time dateTime={p.date} className="shrink-0 text-xs sm:text-sm text-slate-600 tabular-nums">{formatDate(p.date)}</time>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
+                    <section className="mt-8 text-left">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                            <h3 className="font-semibold">{t('Laatst verleend', 'Recently granted')}</h3>
+                            <a
+                                href={OVERHEID_SEARCH_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={t('Bekijk alle vergunningen op Officiële Bekendmakingen', 'View all permits on the official Dutch publication site')}
+                                className="inline-flex items-center gap-1 py-1 text-sm text-slate-700 hover:underline focus-visible:outline-2"
+                            >
+                                {t('Zie meer', 'See more')}
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5" />
+                                </svg>
+                            </a>
+                        </div>
+                        <ul className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
+                            {recentPermits.map((p, index) => (
+                                <li key={index}>
+                                    <button
+                                        type="button"
+                                        onClick={() => onRecentPermitClick(p.address)}
+                                        className="flex w-full min-h-12 items-center justify-between gap-3 px-4 sm:px-6 py-3 text-left text-sm cursor-pointer hover:bg-red-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                                    >
+                                        <span className="font-semibold break-words min-w-0">{p.address}</span>
+                                        <time dateTime={p.date} className="shrink-0 text-xs sm:text-sm text-slate-600 tabular-nums">{formatDate(p.date)}</time>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                        {recentStatus !== 'ready' && (
+                            <p role="status" className="mt-2 text-xs text-slate-700">
+                                {recentStatus === 'updating'
+                                    ? t('Laatste publicaties controleren…', 'Checking for new publications…')
+                                    : t('Bijwerken lukt nu niet. Je ziet de laatst bekende vergunningen.', 'Update unavailable. Showing the last known permits.')}
+                            </p>
+                        )}
+                    </section>
                     <TrendChart currentYearRecordCount={currentYearRecordCount} />
                     <a href={`/statistieken?lang=${language}`} className="mt-4 inline-block text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-600">
                         {t('Bekijk cijfers per wijk', 'Explore figures by neighbourhood')} →

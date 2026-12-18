@@ -48,3 +48,7 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 - Show only the years with visible registrations, newest first. Each year links to its publication. Use 14px tabular numerals and dark rust for the current year.
 - Align counts, addresses and links on a 16px inset. Keep address buttons and publication links separate. Use the ink pin and a paper tint for the selected address.
 - Open the filter panel above the mobile results bar and below the desktop toolbar. Keep it scrollable on short screens and preserve the list state when changing filters.
+
+## Recent activity
+
+- Keep three clickable publications directly below the address search, even while the source is slow. Show dates, an external link to more publications and a short status while refreshing or if the update fails.

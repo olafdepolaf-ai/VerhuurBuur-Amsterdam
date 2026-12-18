@@ -11,7 +11,7 @@ import ProfileModal from './components/ProfileModal';
 import LandingPage from './components/LandingPage';
 import { VerhuurRadarIcon } from './components/Icons';
 import { AddressResult, GroupedLocation, MapFilters, PermitRecord, PermitPeriod, LatLngCoordinate, SavedAlert, RDCoordinate } from './types';
-import { fetchPermitsForYear, fetchRecentPermits, fetchCurrentYearPermitCount, searchAddress, lookupAddress } from './services/apiService';
+import { fetchPermitsForYear, lastKnownPermits, fetchRecentPermits, fetchCurrentYearPermitCount, searchAddress, lookupAddress } from './services/apiService';
 import { parsePointString, wgs84ToRd } from './services/geoService';
 import { useAuth } from './contexts/AuthContext';
 import { loginWithGoogle, logout, deleteCurrentUserAccount } from './services/authService';
@@ -39,7 +39,8 @@ function VerhuurRadarApp() {
   const [mapCenter, setMapCenter] = useState<LatLngCoordinate | null>(null);
   const showSearchHere = userLocation && mapCenter &&
     Math.hypot(mapCenter.lat - userLocation.lat, mapCenter.lng - userLocation.lng) > MAP_MOVE_THRESHOLD_DEG;
-  const [recentPermits, setRecentPermits] = useState<PermitRecord[]>([]);
+  const [recentPermits, setRecentPermits] = useState(lastKnownPermits);
+  const [recentStatus, setRecentStatus] = useState<'updating' | 'ready' | 'offline'>('updating');
   const [currentYearRecordCount, setCurrentYearRecordCount] = useState<number | null>(null);
   const [isMobileListCollapsed, setIsMobileListCollapsed] = useState(false);
   const [filters, setFilters] = useState<MapFilters>({ showCurrentYear: true, showEarlierYears: true, showYears: [...PERMIT_YEARS] });
@@ -61,7 +62,18 @@ function VerhuurRadarApp() {
   );
 
   useEffect(() => {
-    fetchRecentPermits().then(setRecentPermits);
+    if (hasSearched) return;
+    let active = true;
+    setRecentStatus('updating');
+    fetchRecentPermits().then(records => {
+      if (!active) return;
+      setRecentPermits(records);
+      setRecentStatus('ready');
+    }).catch(() => { if (active) setRecentStatus('offline'); });
+    return () => { active = false; };
+  }, [hasSearched]);
+
+  useEffect(() => {
     fetchCurrentYearPermitCount().then(setCurrentYearRecordCount);
   }, []);
 
@@ -236,6 +248,7 @@ function VerhuurRadarApp() {
       {!hasSearched ? (
         <LandingPage
           recentPermits={recentPermits}
+          recentStatus={recentStatus}
           currentYearRecordCount={currentYearRecordCount}
           onAddressSelect={handleAddressSelect}
           onUseLocation={handleUseLocation}
