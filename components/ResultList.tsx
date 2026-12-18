@@ -236,22 +236,22 @@ const ResultList: React.FC<ResultListProps> = ({
                             className={`px-6 py-4 cursor-pointer border-l-4 ${rowClasses}`}
                         >
                             <h3 className="font-medium break-words">{loc.address}</h3>
-                            <div className="flex items-center gap-1 mt-2">
-                                {PERMIT_YEARS.filter(year => !filters || filters.showYears.includes(year)).map(year => {
+                            <div className="flex flex-wrap gap-x-1 text-sm tabular-nums">
+                                {PERMIT_YEARS.map(year => {
                                     const permit = permitsByYear.get(String(year));
-                                    return permit ? (
+                                    if (!permit) return null;
+                                    return (
                                         <a
                                             key={year}
                                             href={permit.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            aria-label={t(`Publicatie ${year} voor ${loc.address}`, `Publication for ${loc.address} in ${year}`)}
                                             onClick={e => e.stopPropagation()}
-                                            className={`text-[10px] w-9 py-0.5 text-center rounded font-bold border hover:ring-1 ${year === CURRENT_YEAR ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}
+                                            className={`inline-flex items-center min-h-8 min-w-9 underline underline-offset-4 decoration-1 hover:decoration-2 focus-visible:outline-2 ${year === CURRENT_YEAR ? 'text-red-800 font-semibold' : 'text-slate-700'}`}
                                         >
                                             {year}
                                         </a>
-                                    ) : (
-                                        <span key={year} className="block w-9 h-4 border border-slate-300 bg-white rounded" />
                                     );
                                 })}
                             </div>

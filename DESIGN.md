@@ -42,3 +42,7 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 - Fit the full search radius on phones and desktop when the address or radius changes. Draw the boundary in dashed ink and leave room for attribution.
 - The ink pin marks the search centre. Rust dots indicate a current-year record and slate dots indicate earlier years only. Match the legend and result dots to the map. Keep the legend accessible at every width.
 - Place area search and year counts in opposite top corners. Keep zoom and legend at the bottom, above attribution. Use solid paper controls with 40px targets, 8px corners and no shadows.
+
+## Address results
+
+- Show only the years with visible registrations, newest first. Each year links to its publication. Use 14px tabular numerals and dark rust for the current year.
