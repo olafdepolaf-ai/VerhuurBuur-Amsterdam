@@ -72,12 +72,15 @@ Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#
 
 De homepage toont direct de drie laatst bekende vergunningen uit de browser of, bij een eerste bezoek, uit `data/recentPermits.json`. Bij het openen van de homepage controleert de app de SRU-bron opnieuw. Alleen een volledige lijst van drie adressen met publicatiedatums vervangt de lokale kopie. Bij een storing blijft de lijst zichtbaar met een melding. Werk het meegeleverde bestand bij met drie gecontroleerde publicaties in aflopende datumvolgorde bij een nieuwe momentopname.
 
+Bij kaartzoekopdrachten verschijnen resultaten per jaar zodra ze beschikbaar zijn. Per SRU-verzoek geldt een time-out van 15 seconden. Bij uitval toont de lijst de ontbrekende jaren of een storingsmelding met de optie opnieuw te proberen.
+
 De wijktabel opent standaard met de laatste twaalf maanden tot en met de gegevensupdate. Je kunt ook hele kalenderjaren vergelijken.
 
 ### Privacy en planning
 
 De [privacyverklaring](./public/privacy.html) staat in beide talen in de voettekst. Nieuwe zoekgebieden worden alleen in het paginageheugen gecachet. De taalkeuze en openbare cijfers staan lokaal in de browser. Firebase start alleen als de meldingen zijn ingeschakeld. Vercel Web Analytics blijft actief op de apppagina’s.
 
+- [ ] Begrens de totale wachttijd per zoekactie, ook bij meerdere pagina’s en trage bronnen. Stop openstaande verzoeken na de time-out en voorkom eindeloze automatische pogingen. Toon bij uitval op de homepage, kaart en grafiek welke gegevens ontbreken of verouderd zijn, met “Probeer het later opnieuw” / “Try again later”. Test dit ook met een bron die helemaal niet reageert.
 - [ ] Maak een bereikbaar privacy-e-mailadres aan en vervang de tijdelijke LinkedIn-contactroute in beide talen. Controleer de logtermijnen en verwerkersafspraken bij de hostingprovider.
 - [ ] Vanaf januari 2027 een eenvoudige iOS- en Android-app plannen naast de website. Controleer hierbij ook de privacyverklaring en appmachtigingen.
 - [ ] Laat de bestaande Vercel-site bereikbaar. Overweeg eerst `verhuurbuur.olafdigital.nl` als extra domein op hetzelfde project en beslis later over een apart domein. Controleer na koppeling HTTPS, de kaart, API, statistieken, privacy en canonical-URL.
@@ -121,5 +124,3 @@ MIT — zie [LICENSE](./LICENSE) voor de volledige tekst.
 ---
 
 Gemaakt door [Olaf Lemmers](https://www.linkedin.com/in/olaflemmers/)
-
-Bij kaartzoekopdrachten verschijnen resultaten per jaar zodra ze beschikbaar zijn. Per SRU-verzoek geldt een time-out van 15 seconden. Bij uitval toont de lijst de ontbrekende jaren of een storingsmelding met de optie opnieuw te proberen.
