@@ -34,3 +34,4 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 
 - Keep the radar mark, Avenir Next, paper gradients and ink text. Allow 16px side margins on phones and 24px on larger screens.
 - Use a short address prompt and a 48px search field on phones, 56px on desktop. Use dark rust behind white button text and an ink outline for focus. Separate suggestions with a border.
+- Group recent permits in one list with 48px minimum row height. Let the address wrap and keep the short date on one line. Each address is a keyboard-accessible button.

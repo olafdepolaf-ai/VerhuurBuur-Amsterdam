@@ -25,7 +25,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
     onRecentPermitClick,
 }) => {
     const formatDate = (d: string) =>
-        new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+        new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
     return (
         <div className="flex-1 overflow-y-auto">
@@ -46,35 +46,39 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         onAddressSelect={onAddressSelect}
                         onUseLocation={onUseLocation}
                     />
-                    <div className="w-full max-w-2xl mx-auto space-y-2 mt-10">
-                        {recentPermits.length > 0 && (
-                            <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest text-left">
-                                <span>{t('Laatst verleend', 'Recently granted')}</span>
+                    {recentPermits.length > 0 && (
+                        <section className="mt-8 text-left">
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                                <h3 className="font-semibold">{t('Laatst verleend', 'Recently granted')}</h3>
                                 <a
                                     href={OVERHEID_SEARCH_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    onClick={e => e.stopPropagation()}
                                     title={t('Bekijk alle vergunningen op Officiële Bekendmakingen', 'View all permits on the official Dutch publication site')}
-                                    className="text-slate-300 hover:text-slate-500 transition-colors"
+                                    className="inline-flex items-center gap-1 py-1 text-sm text-slate-700 hover:underline focus-visible:outline-2"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                    {t('Bron', 'Source')}
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6m0-6L10 14m0-9H5v14h14v-5" />
                                     </svg>
                                 </a>
                             </div>
-                        )}
-                        {recentPermits.map(p => (
-                            <div
-                                key={p.id}
-                                onClick={() => onRecentPermitClick(p.address)}
-                                className="bg-white border border-slate-200 rounded p-3 flex justify-between items-center cursor-pointer hover:bg-red-50"
-                            >
-                                <span className="font-semibold text-sm">{p.address}</span>
-                                <span className="text-xs text-slate-500">{formatDate(p.date)}</span>
-                            </div>
-                        ))}
-                    </div>
+                            <ul className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
+                                {recentPermits.map(p => (
+                                    <li key={p.id}>
+                                        <button
+                                            type="button"
+                                            onClick={() => onRecentPermitClick(p.address)}
+                                            className="flex w-full min-h-12 items-center justify-between gap-3 px-4 sm:px-6 py-3 text-left text-sm cursor-pointer hover:bg-red-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                                        >
+                                            <span className="font-semibold break-words min-w-0">{p.address}</span>
+                                            <time dateTime={p.date} className="shrink-0 text-xs sm:text-sm text-slate-600 tabular-nums">{formatDate(p.date)}</time>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                     <TrendChart currentYearRecordCount={currentYearRecordCount} />
                     <a href={`/statistieken?lang=${language}`} className="mt-4 inline-block text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-600">
                         {t('Bekijk cijfers per wijk', 'Explore figures by neighbourhood')} →
