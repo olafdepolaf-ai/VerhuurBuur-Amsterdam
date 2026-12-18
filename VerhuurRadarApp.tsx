@@ -318,7 +318,7 @@ function VerhuurRadarApp() {
               </div>
             </div>
 
-            <div className={`w-full md:w-72 flex flex-col border-t border-slate-200 md:border-t-0 md:border-l transition-[height] duration-300 ${isMobileListCollapsed ? 'h-14' : 'h-[45vh]'} md:h-full`}>
+            <div className={`w-full md:w-72 flex flex-col border-t border-slate-200 md:border-t-0 md:border-l transition-[height] duration-300 ${isMobileListCollapsed ? 'h-14' : 'h-[45dvh]'} md:h-full`}>
               <ResultList
                 locations={filteredLocations}
                 onSelect={setSelectedLocationId}

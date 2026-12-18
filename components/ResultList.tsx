@@ -42,6 +42,7 @@ const ResultList: React.FC<ResultListProps> = ({
     const [isRinging, setIsRinging] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const prevActiveRef = useRef(hasActiveAlert);
+    const filterButton = useRef<HTMLButtonElement>(null);
     const filterRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -90,30 +91,43 @@ const ResultList: React.FC<ResultListProps> = ({
         <div className="h-full bg-white flex flex-col">
             <div
                 className="flex-none bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between"
-                onClick={onToggleMobileCollapse}
+                onClick={() => { if (!window.matchMedia('(min-width: 768px)').matches) onToggleMobileCollapse?.(); }}
             >
                 <h2 className="font-semibold tabular-nums" aria-live="polite">
                     {locations.length.toLocaleString(locale)} {locations.length === 1 ? t('adres', 'address') : t('adressen', 'addresses')}
                 </h2>
                 <div className="flex items-center gap-1">
                     {filters && onFiltersChange && (
-                        <div ref={filterRef} className="relative">
+                        <div
+                            ref={filterRef}
+                            className="relative"
+                            onClick={e => e.stopPropagation()}
+                            onKeyDown={e => {
+                                if (e.key === 'Escape') {
+                                    setIsFilterOpen(false);
+                                    filterButton.current?.focus();
+                                }
+                            }}
+                            onBlur={e => {
+                                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setIsFilterOpen(false);
+                            }}
+                        >
                             <button
-                                onClick={e => { e.stopPropagation(); setIsFilterOpen(prev => !prev); }}
-                                className={`p-2 rounded-full relative ${isFiltered ? 'text-red-600' : 'text-slate-400 hover:bg-slate-50'}`}
+                                ref={filterButton}
+                                aria-expanded={isFilterOpen}
+                                onClick={() => setIsFilterOpen(prev => !prev)}
+                                className={`flex items-center justify-center gap-1 h-10 px-2 rounded-lg text-sm font-medium hover:bg-slate-100 ${isFiltered ? 'text-red-800 bg-red-50' : 'text-slate-700'}`}
                                 title={t('Filter', 'Filter')}
                             >
                                 <FunnelIcon className="w-5 h-5" />
-                                {isFiltered && (
-                                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-600 rounded-full" />
-                                )}
+                                {t('Filters', 'Filters')}
                             </button>
 
                             {isFilterOpen && (
-                                <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-[3000]">
+                                <div className="absolute -right-11 bottom-full mb-3 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(55dvh-4rem)] overflow-y-auto overscroll-contain bg-white border border-slate-300 rounded-xl z-[3500] md:right-0 md:bottom-auto md:top-full md:mt-1 md:max-h-[calc(100dvh-8rem)]">
                                     <div className="px-4 py-3">
-                                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Toon op kaart', 'Show on map')}</p>
-                                        <label className="flex items-center gap-2.5 py-1.5 cursor-pointer group">
+                                        <p className="text-sm font-semibold mb-1">{t('Kaart en lijst', 'Map and list')}</p>
+                                        <label className="flex items-center gap-2 min-h-9 cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={filters.showCurrentYear}
@@ -121,11 +135,11 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 className="w-4 h-4 accent-red-600 cursor-pointer"
                                             />
                                             <span className="flex items-center gap-2 text-sm">
-                                                <span className="w-2.5 h-2.5 rounded-full bg-[#d75c2e] flex-shrink-0" />
+                                                <span className="w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0" />
                                                 {t(`Uit ${CURRENT_YEAR}`, `From ${CURRENT_YEAR}`)}
                                             </span>
                                         </label>
-                                        <label className="flex items-center gap-2.5 py-1.5 cursor-pointer group">
+                                        <label className="flex items-center gap-2 min-h-9 cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={filters.showEarlierYears}
@@ -138,11 +152,11 @@ const ResultList: React.FC<ResultListProps> = ({
                                             </span>
                                         </label>
                                     </div>
-                                    {filters && onFiltersChange && (
-                                        <div className="px-4 py-3 border-t border-slate-100">
-                                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Jaren', 'Years')}</p>
+                                    <div className="px-4 py-3 border-t border-slate-200">
+                                        <div className="grid grid-cols-3 gap-x-2">
+                                            <p className="col-span-3 text-sm font-semibold mb-1">{t('Jaren', 'Years')}</p>
                                             {PERMIT_YEARS.map(year => (
-                                                <label key={year} className="flex items-center gap-2.5 py-1.5 cursor-pointer">
+                                                <label key={year} className="flex items-center gap-2 min-h-9 cursor-pointer">
                                                     <input
                                                         type="checkbox"
                                                         checked={filters.showYears.includes(year)}
@@ -158,17 +172,17 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 </label>
                                             ))}
                                         </div>
-                                    )}
+                                    </div>
                                     {searchRadius !== undefined && onRadiusChange && onRadiusSearch && (
-                                        <div className="px-4 py-3 border-t border-slate-100">
-                                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">{t('Zoekgebied', 'Search area')}</p>
+                                        <div className="px-4 py-3 border-t border-slate-200">
                                             <div className="flex items-center justify-between mb-2">
-                                                <span className="text-sm text-slate-600">{t('Straal', 'Radius')}</span>
+                                                <label htmlFor="search-radius" className="text-sm font-semibold">{t('Zoekstraal', 'Search radius')}</label>
                                                 <span className="text-sm font-bold text-slate-800">
                                                     {searchRadius >= 1000 ? `${searchRadius / 1000} km` : `${searchRadius} m`}
                                                 </span>
                                             </div>
                                             <input
+                                                id="search-radius"
                                                 type="range"
                                                 min={MIN_SEARCH_RADIUS_M}
                                                 max={MAX_SEARCH_RADIUS_M}
@@ -179,7 +193,7 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 onTouchEnd={e => onRadiusSearch(Number((e.currentTarget as HTMLInputElement).value))}
                                                 className="w-full accent-red-600 cursor-pointer"
                                             />
-                                            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                                            <div className="flex justify-between text-xs text-slate-600 mt-1">
                                                 <span>50 m</span>
                                                 <span>10 km</span>
                                             </div>
@@ -203,71 +217,73 @@ const ResultList: React.FC<ResultListProps> = ({
                         </button>
                     )}
                     {onToggleMobileCollapse && (
-                        <button type="button" aria-label={t('Resultatenlijst tonen of verbergen', 'Show or hide results list')} className="md:hidden p-2">
+                        <button type="button" aria-label={t('Resultatenlijst tonen of verbergen', 'Show or hide results list')} aria-expanded={!isMobileCollapsed} className="md:hidden p-2.5">
                             <ChevronDownIcon className={`w-5 h-5 transition-transform ${isMobileCollapsed ? 'rotate-180' : ''}`} />
                         </button>
                     )}
                 </div>
             </div>
 
-            {locations.length === 0 && (
-                <p className="px-4 py-5 text-sm text-slate-700">
-                    {isFiltered
-                        ? t('Geen adressen voor deze filters. Kies meer jaren of vergroot de straal.', 'No addresses match these filters. Select more years or increase the radius.')
-                        : t('Geen adressen gevonden. Vergroot de zoekstraal of zoek in een ander gebied.', 'No addresses found. Increase the radius or search another area.')}
-                </p>
-            )}
-            <ul className="flex-1 overflow-y-auto divide-y divide-slate-200">
-                {sortedLocations.map(loc => {
-                    const permitsByYear = new Map<string, PermitRecord>(
-                        loc.permits.map(p => [p.date.substring(0, 4), p])
-                    );
-                    const isSearched = searchedAddress && loc.address === searchedAddress;
-                    const isSelected = selectedLocationId === loc.address;
+            <div className={`min-h-0 flex-1 overflow-y-auto ${isMobileCollapsed ? 'hidden md:block' : ''}`}>
+                {locations.length === 0 && (
+                    <p className="px-4 py-5 text-sm text-slate-700">
+                        {isFiltered
+                            ? t('Geen adressen voor deze filters. Kies meer jaren of vergroot de straal.', 'No addresses match these filters. Select more years or increase the radius.')
+                            : t('Geen adressen gevonden. Vergroot de zoekstraal of zoek in een ander gebied.', 'No addresses found. Increase the radius or search another area.')}
+                    </p>
+                )}
+                <ul className="divide-y divide-slate-200">
+                    {sortedLocations.map(loc => {
+                        const permitsByYear = new Map<string, PermitRecord>(
+                            loc.permits.map(p => [p.date.substring(0, 4), p])
+                        );
+                        const isSearched = searchedAddress && loc.address === searchedAddress;
+                        const isSelected = selectedLocationId === loc.address;
 
-                    return (
-                        <li
-                            key={loc.address}
-                            id={`loc-${loc.address}`}
-                            className={`relative px-4 pt-3 pb-2 ${isSelected ? 'bg-slate-100' : 'hover:bg-red-50'}`}
-                        >
-                            <h3>
-                                <button
-                                    type="button"
-                                    onClick={() => onSelect(loc.address)}
-                                    aria-current={isSelected || undefined}
-                                    className="flex w-full items-start gap-2 text-left font-semibold leading-5 cursor-pointer after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
-                                >
-                                    <span className="flex-1 min-w-0 break-words">{loc.address}</span>
-                                    {(isSelected || isSearched) && (
-                                        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-slate-900">
-                                            <path fillRule="evenodd" d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
-                                        </svg>
-                                    )}
-                                </button>
-                            </h3>
-                            <div className="flex flex-wrap gap-x-1 text-sm tabular-nums">
-                                {PERMIT_YEARS.map(year => {
-                                    const permit = permitsByYear.get(String(year));
-                                    if (!permit) return null;
-                                    return (
-                                        <a
-                                            key={year}
-                                            href={permit.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={t(`Publicatie ${year} voor ${loc.address}`, `Publication for ${loc.address} in ${year}`)}
-                                            className={`relative inline-flex items-center min-h-8 min-w-9 underline underline-offset-4 decoration-1 hover:decoration-2 focus-visible:outline-2 ${year === CURRENT_YEAR ? 'text-red-800 font-semibold' : 'text-slate-700'}`}
-                                        >
-                                            {year}
-                                        </a>
-                                    );
-                                })}
-                            </div>
-                        </li>
-                    );
-                })}
-            </ul>
+                        return (
+                            <li
+                                key={loc.address}
+                                id={`loc-${loc.address}`}
+                                className={`relative px-4 pt-3 pb-2 ${isSelected ? 'bg-slate-100' : 'hover:bg-red-50'}`}
+                            >
+                                <h3>
+                                    <button
+                                        type="button"
+                                        onClick={() => onSelect(loc.address)}
+                                        aria-current={isSelected || undefined}
+                                        className="flex w-full items-start gap-2 text-left font-semibold leading-5 cursor-pointer after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+                                    >
+                                        <span className="flex-1 min-w-0 break-words">{loc.address}</span>
+                                        {(isSelected || isSearched) && (
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-slate-900">
+                                                <path fillRule="evenodd" d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                                            </svg>
+                                        )}
+                                    </button>
+                                </h3>
+                                <div className="flex flex-wrap gap-x-1 text-sm tabular-nums">
+                                    {PERMIT_YEARS.map(year => {
+                                        const permit = permitsByYear.get(String(year));
+                                        if (!permit) return null;
+                                        return (
+                                            <a
+                                                key={year}
+                                                href={permit.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={t(`Publicatie ${year} voor ${loc.address}`, `Publication for ${loc.address} in ${year}`)}
+                                                className={`relative inline-flex items-center min-h-8 min-w-9 underline underline-offset-4 decoration-1 hover:decoration-2 focus-visible:outline-2 ${year === CURRENT_YEAR ? 'text-red-800 font-semibold' : 'text-slate-700'}`}
+                                            >
+                                                {year}
+                                            </a>
+                                        );
+                                    })}
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
         </div>
     );
 };
