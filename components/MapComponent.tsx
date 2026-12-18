@@ -81,20 +81,20 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         } else {
             radiusCircleRef.current = L.circle(center, {
                 radius: radiusM,
-                color: '#2563eb',
+                color: '#17304d',
+                opacity: 0.75,
+                interactive: false,
                 fillOpacity: 0,
-                dashArray: '5, 5',
+                dashArray: '6 6',
                 weight: 2
             }).addTo(map);
         }
 
-        // Fit bounds to the circle dynamically, zoom in extra on mobile
-        const circleBounds = radiusCircleRef.current.getBounds();
-        map.fitBounds(circleBounds, { padding: [10, 10], animate: false });
-        if (window.innerWidth < 768) {
-            map.setZoom(Math.min(map.getZoom() + 3, 20));
-        }
-
+        // Keep the entire search area visible above the map attribution.
+        map.fitBounds(radiusCircleRef.current.getBounds(), {
+            padding: [16, 28],
+            animate: false,
+        });
     }, [center, radiusM]);
 
     // 4. Update Permit Markers

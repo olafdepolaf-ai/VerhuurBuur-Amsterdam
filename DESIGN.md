@@ -36,3 +36,7 @@ This design uses no shadows. Depth is conveyed through border contrast and surfa
 - Use a short address prompt and a 48px search field on phones, 56px on desktop. Use dark rust behind white button text and an ink outline for focus. Separate suggestions with a border.
 - Group recent permits in one list with 48px minimum row height. Let the address wrap and keep the short date on one line. Each address is a keyboard-accessible button.
 - Plot monthly counts in rust with a shared baseline and labelled gridlines. Show the year total at rest and the selected month in ink on hover, touch or keyboard input. Keep the whole series in a single tab stop.
+
+## Address map
+
+- Fit the full search radius on phones and desktop when the address or radius changes. Draw the boundary in dashed ink and leave room for attribution.
