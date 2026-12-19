@@ -1,4 +1,4 @@
-# Codex werkinstructies — VerhuurRadar Amsterdam
+# Codex werkinstructies — VerhuurBuur Amsterdam
 
 ## Commits
 
