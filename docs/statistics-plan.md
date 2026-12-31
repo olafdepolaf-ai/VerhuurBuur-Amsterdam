@@ -53,3 +53,7 @@ Area-specific monthly charts (idea 9) are not planned.
 - [x] Run `npm run check` and reconcile every area-year sum with the source coverage counts (11 December 2026 snapshot).
 - [ ] Review the wording, layout and numbers with Olaf.
 - [x] Validate daily counts against annual totals for all 518 buurten and test both table modes and search at 375px and 1280px (12 December 2026 snapshot).
+
+## Planned changes
+
+[To-do voor de vergunningperiode 2027–2028](vergunningen-2027.md) covers the chart, search results, maps and statistics.

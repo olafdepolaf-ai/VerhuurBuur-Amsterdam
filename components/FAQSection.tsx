@@ -8,6 +8,10 @@ interface FaqItem {
     lt?: string;
 }
 
+const permitRules = 'https://zoek.officielebekendmakingen.nl/gmb-2026-588941.html';
+const nightLimit = 'https://www.amsterdam.nl/regels-vakantieverhuur-deel-centrum-en-de-pijp';
+const bedAndBreakfast = 'https://www.amsterdam.nl/nieuwe-vergunningsperiode-bed-en-breakfast-b-b-vanaf-1-juli-2028';
+
 const FAQ_ITEMS_NL: FaqItem[] = [
     {
         q: "Wat is tijdelijke vakantieverhuur?",
@@ -19,9 +23,9 @@ const FAQ_ITEMS_NL: FaqItem[] = [
     },
     {
         q: "Wat zijn de belangrijkste voorwaarden?",
-        a: "De woning moet uw hoofdverblijf zijn. U mag aan maximaal 4 personen tegelijk verhuren voor maximaal 30 nachten per kalenderjaar. Sociale huurwoningen mogen niet verhuurd worden. Daarnaast zijn een registratienummer, een vergunning en het vooraf melden van elke verhuurperiode verplicht.\n\nNaast de regels van de gemeente gelden ook de regels van uw Vereniging van Eigenaren (VvE). Als de VvE verhuur verbiedt, mag het niet.",
-        l: "https://www.amsterdam.nl/wonen-bouwen-verbouwen/woonruimte-verhuren/regels-verhuur-woning/",
-        lt: "Bekijk meer regels op amsterdam.nl",
+        a: "De woning moet uw hoofdverblijf zijn. U mag aan maximaal 4 personen tegelijk verhuren. In de meeste wijken mag dat maximaal 30 nachten per kalenderjaar. In sommige wijken geldt een maximum van 15 nachten. U mag een huurwoning van een woningcorporatie niet aan toeristen verhuren. Daarnaast zijn een registratienummer, een vergunning en het vooraf melden van elke verhuurperiode verplicht.\n\nNaast de regels van de gemeente gelden ook de regels van uw Vereniging van Eigenaren (VvE). Als de VvE verhuur verbiedt, mag het niet.",
+        l: "https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen",
+        lt: "Bekijk de voorwaarden en kosten bij de gemeente",
     },
     {
         q: "Hoe meld ik overlast?",
@@ -30,10 +34,10 @@ const FAQ_ITEMS_NL: FaqItem[] = [
         lt: "Overlast melden op amsterdam.nl",
     },
     {
-        q: "Wat kost een vergunning en hoe lang is die geldig?",
-        a: "Een vergunning kost eenmalig € 76,- (in 2026). De vergunning is geldig voor het lopende jaar tot 1 april van het volgende jaar.",
-        l: "https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen",
-        lt: "Lees de actuele vergunningsregels",
+        q: "Wat kost een vergunning voor vakantieverhuur en hoe lang is die geldig?",
+        a: "In 2027 kost een vergunning € 78,70. Vanaf 1 januari 2027 geldt een vergunning maximaal 2 jaar. Alle vergunningen voor de periode 2027–2028 lopen af op 1 januari 2029. Ook als u in juli 2028 begint, kunt u dus maar tot en met 31 december 2028 verhuren.\nHet maximum van 15 of 30 nachten geldt per kalenderjaar. Heeft u al een vergunning uit 2026? Kijk dan op uw vergunning voor de einddatum.",
+        l: permitRules,
+        lt: "Lees artikel 3.9.5 van de Amsterdamse huisvestingsverordening",
     },
     {
         q: "Betekent een vergunning ook verhuur?",
@@ -44,22 +48,44 @@ const FAQ_ITEMS_NL: FaqItem[] = [
         a: "Voor verhuur zonder vergunning of het niet vooraf melden, kan een boete volgen. Voor particulieren is dit € 1.500,-.",
     },
     {
-        q: "Nieuwe regels voor Centrum en De Pijp per 2026",
-        a: "Vanaf 1 april 2026 geldt er een limiet van maximaal 15 nachten per jaar voor de Haarlemmerbuurt, Jordaan, Grachtengordel-West/Zuid, De Weteringschans, Burgwallen-Nieuwe Zijde, Nieuwmarkt/Lastage en Oude Pijp.\nHeeft u hier tussen 1 januari en 1 april 2026 al 15 nachten verhuurd? Dan mag u de rest van 2026 niet meer verhuren.",
-        l: "https://www.amsterdam.nl/wonen-bouwen-verbouwen/huisvestingsvergunning/vergunning-vakantieverhuur-aanvragen/regels-vakantieverhuur-deel-centrum-en/",
-        lt: "Lees de regels op Amsterdam.nl",
+        q: "In welke wijken mag ik maximaal 15 nachten per jaar verhuren?",
+        a: "Vanaf 1 januari 2027 mag u in de Helmersbuurt maximaal 15 nachten per kalenderjaar verhuren. Dat waren er 30.\nSinds 1 april 2026 geldt de grens van 15 nachten ook in de Haarlemmerbuurt, Jordaan, Grachtengordel-West, Grachtengordel-Zuid, De Weteringschans, Burgwallen-Nieuwe Zijde, Nieuwmarkt/Lastage en Oude Pijp.",
+        l: nightLimit,
+        lt: "Bekijk de lijst met wijken bij de gemeente",
+    },
+    {
+        q: "Wanneer moet ik me aanmelden voor een B&B-vergunning voor 2028?",
+        a: "Wilt u vanaf 1 juli 2028 een bed & breakfast beginnen of voortzetten? Meld u dan tussen 31 december 2026 en 31 januari 2027 aan bij de gemeente. Ook als u al een B&B heeft, moet u zich opnieuw aanmelden.\nDe huidige vergunningen vervallen op 30 juni 2028. De nieuwe periode duurt 8 jaar. Na uw aanmelding hoort u of u een vergunning kunt aanvragen.",
+        l: bedAndBreakfast,
+        lt: "Lees hoe u zich aanmeldt voor een B&B-vergunning",
     },
 ];
 
 const FAQ_ITEMS_EN: FaqItem[] = [
     { q: 'What is short-term holiday rental?', a: 'The resident rents out the entire home while away. This differs from a bed and breakfast, where the resident remains at home.' },
     { q: 'Where does the data come from?', a: 'This site shows public data from the City of Amsterdam, published on Overheid.nl. It includes granted permits only.' },
-    { q: 'What are the main requirements?', a: 'The home must be your main residence. You may rent it to no more than four people at a time, for up to 30 nights per calendar year. Social housing cannot be rented out. A registration number, a permit and advance notice of each rental period are also required.\n\nRules set by your homeowners’ association (VvE) also apply. If the VvE prohibits rentals, they are not allowed.', l: 'https://www.amsterdam.nl/english/en/apply-holiday-rental-permit', lt: 'Read the rules on amsterdam.nl' },
+    { q: 'What are the main requirements?', a: 'The home must be your main residence. You may rent it to no more than four people at a time, for up to 30 nights per calendar year in most neighbourhoods. Some have a limit of 15 nights. If you rent from a housing association, you cannot let your home to tourists. A registration number, a permit and advance notice of each rental period are also required.\n\nRules set by your homeowners’ association (VvE) also apply. If the VvE prohibits rentals, they are not allowed.', l: 'https://www.amsterdam.nl/english/en/apply-holiday-rental-permit', lt: 'Read the rules on amsterdam.nl' },
     { q: 'How can I report nuisance?', a: 'If holiday rentals in your neighbourhood cause a nuisance, you can report it to the City of Amsterdam.', l: FAQ_ITEMS_NL[3].l, lt: 'Report nuisance on amsterdam.nl (Dutch)' },
-    { q: 'What does a permit cost and how long is it valid?', a: 'A permit has a one-off cost of €76 in 2026. It is valid for the current year until 1 April of the following year.', l: 'https://www.amsterdam.nl/english/en/apply-holiday-rental-permit', lt: 'Read the current permit rules' },
+    {
+        q: 'How much does a holiday rental permit cost and how long is it valid?',
+        a: 'In 2027 a permit costs €78.70. From 1 January 2027, permits are valid for up to 2 years. All permits for the 2027–2028 period expire on 1 January 2029. Even if you start in July 2028, the last day you can rent out your home under that permit is 31 December 2028.\nThe limit of 15 or 30 nights applies each calendar year. If you have a permit from 2026, check the expiry date on your permit.',
+        l: permitRules,
+        lt: 'Read Article 3.9.5 of the Amsterdam Housing Ordinance (Dutch)',
+    },
     { q: 'Does a permit mean the home was rented out?', a: 'No. A permit grants permission, but does not show whether a rental actually took place. That information is not public.' },
     { q: 'What are the fines?', a: 'Renting without a permit or failing to give advance notice can lead to a fine. For individuals, the fine is €1,500.', l: 'https://www.amsterdam.nl/english/en/fines-breaking-housing-rules', lt: 'See the fines on amsterdam.nl' },
-    { q: 'New rules for the city centre and De Pijp in 2026', a: 'From 1 April 2026, a maximum of 15 nights per year applies in Haarlemmerbuurt, Jordaan, Grachtengordel-West/Zuid, De Weteringschans, Burgwallen-Nieuwe Zijde, Nieuwmarkt/Lastage and Oude Pijp. If you already rented for 15 nights between 1 January and 1 April 2026, you cannot rent the home again during the rest of 2026.', l: FAQ_ITEMS_NL[7].l, lt: 'Read the rules on amsterdam.nl (Dutch)' },
+    {
+        q: 'Which neighbourhoods have a limit of 15 nights a year?',
+        a: 'From 1 January 2027, the limit in Helmersbuurt drops from 30 to 15 nights per calendar year.\nThe 15-night limit has applied since 1 April 2026 in Haarlemmerbuurt, Jordaan, Grachtengordel-West, Grachtengordel-Zuid, De Weteringschans, Burgwallen-Nieuwe Zijde, Nieuwmarkt/Lastage and Oude Pijp.',
+        l: nightLimit,
+        lt: 'See the city’s list of neighbourhoods (Dutch)',
+    },
+    {
+        q: 'When do I register for a B&B permit for 2028?',
+        a: 'To start or continue running a bed and breakfast from 1 July 2028, register with the city between 31 December 2026 and 31 January 2027. Existing B&B owners must also register again.\nCurrent permits expire on 30 June 2028. The new permit period lasts 8 years. After you register, the city will let you know whether you can apply for a permit.',
+        l: bedAndBreakfast,
+        lt: 'Find out how to register for a B&B permit (Dutch)',
+    },
 ];
 
 const FAQItem: React.FC<FaqItem> = ({ q, a, l, lt }) => {
