@@ -16,11 +16,11 @@ const MapLegend: React.FC = () => (
         <ul className="border-t border-slate-200 p-3 space-y-2 text-sm">
             <li className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-red-600" />
-                {t('Vermoedelijk geldig', 'Likely valid')}
+                {t('Geldig', 'Valid')}
             </li>
             <li className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-slate-600" />
-                {t('Vermoedelijk verlopen', 'Likely expired')}
+                {t('Verlopen', 'Expired')}
             </li>
             <li className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-white border border-slate-900" />

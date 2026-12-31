@@ -36,6 +36,7 @@ export interface GroupedLocation {
 }
 
 export interface MapFilters {
+    validOnly: boolean;
     showCurrentYear: boolean;
     showEarlierYears: boolean;
     showYears: number[];

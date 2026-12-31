@@ -88,7 +88,7 @@ const ResultList: React.FC<ResultListProps> = ({
         return a.address.localeCompare(b.address);
     });
 
-    const isFiltered = filters && (!filters.showCurrentYear || !filters.showEarlierYears || filters.showYears.length < PERMIT_YEARS.length);
+    const isFiltered = filters && (filters.validOnly || !filters.showCurrentYear || !filters.showEarlierYears || filters.showYears.length < PERMIT_YEARS.length);
 
     const unavailable = missingYears.length === PERMIT_YEARS.length;
     return (
@@ -133,6 +133,15 @@ const ResultList: React.FC<ResultListProps> = ({
                                 <div className="absolute -right-11 bottom-full mb-3 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(55dvh-4rem)] overflow-y-auto overscroll-contain bg-white border border-slate-300 rounded-xl z-[3500] md:right-0 md:bottom-auto md:top-full md:mt-1 md:max-h-[calc(100dvh-8rem)]">
                                     <div className="px-4 py-3">
                                         <p className="text-sm font-semibold mb-1">{t('Kaart en lijst', 'Map and list')}</p>
+                                        <label className="flex items-center gap-2 min-h-9 cursor-pointer text-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={filters.validOnly}
+                                                onChange={e => onFiltersChange({ ...filters, validOnly: e.target.checked })}
+                                                className="w-4 h-4 shrink-0 accent-red-600 cursor-pointer"
+                                            />
+                                            {t('Alleen geldige vergunningen', 'Valid permits only')}
+                                        </label>
                                         <label className="flex items-center gap-2 min-h-9 cursor-pointer">
                                             <input
                                                 type="checkbox"
@@ -247,7 +256,7 @@ const ResultList: React.FC<ResultListProps> = ({
                 {!isLoading && !missingYears.length && locations.length === 0 && (
                     <p className="px-4 py-5 text-sm text-slate-700">
                         {isFiltered
-                            ? t('Geen adressen voor deze filters. Kies meer jaren of vergroot de straal.', 'No addresses match these filters. Select more years or increase the radius.')
+                            ? t('Geen adressen voor deze filters. Pas de filters aan of vergroot de zoekstraal.', 'No addresses match these filters. Change the filters or increase the search radius.')
                             : t('Geen adressen gevonden. Vergroot de zoekstraal of zoek in een ander gebied.', 'No addresses found. Increase the radius or search another area.')}
                     </p>
                 )}

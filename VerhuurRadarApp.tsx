@@ -45,7 +45,7 @@ function VerhuurRadarApp() {
   const [recentStatus, setRecentStatus] = useState<'updating' | 'ready' | 'offline'>('updating');
   const [currentYearRecordCount, setCurrentYearRecordCount] = useState<number | null>(null);
   const [isMobileListCollapsed, setIsMobileListCollapsed] = useState(false);
-  const [filters, setFilters] = useState<MapFilters>({ showCurrentYear: true, showEarlierYears: true, showYears: [...PERMIT_YEARS] });
+  const [filters, setFilters] = useState<MapFilters>({ validOnly: false, showCurrentYear: true, showEarlierYears: true, showYears: [...PERMIT_YEARS] });
   const [searchRadius, setSearchRadius] = useState(SEARCH_RADIUS_M);
   const lastSearchRef = useRef<{ rd: RDCoordinate; wgs: LatLngCoordinate | null; label: string } | null>(null);
   const [modals, setModals] = useState({ alertOpen: false, showAlertsOpen: false, profileOpen: false, loginError: null as { type: string; message: string } | null });
@@ -112,12 +112,10 @@ function VerhuurRadarApp() {
           (year === CURRENT_YEAR ? filters.showCurrentYear : filters.showEarlierYears);
       });
       if (!visiblePermits.length) return [];
-      return [{
-        ...loc,
-        permits: visiblePermits,
-        term: estimateTerm(visiblePermits.map(p => p.date), today,
-          loading ? PERMIT_YEARS : missingYears)
-      }];
+      const term = estimateTerm(visiblePermits.map(p => p.date), today,
+        loading ? PERMIT_YEARS : missingYears);
+      if (filters.validOnly && term.status !== 'active') return [];
+      return [{ ...loc, permits: visiblePermits, term }];
     }),
     [groupedLocations, filters, today, loading, missingYears]
   );
@@ -315,9 +313,9 @@ function VerhuurRadarApp() {
                 />
               </div>
               <div className="flex-1 relative">
-                {foundPermits.length > 0 && !loading && !missingYears.length && (
+                {filteredLocations.length > 0 && !loading && !missingYears.length && (
                   <div className="absolute top-4 right-4 z-[999] hidden sm:block">
-                    <StatsWidget permits={foundPermits} />
+                    <StatsWidget permits={filteredLocations.flatMap(loc => loc.permits)} />
                   </div>
                 )}
                 {showSearchHere && (

@@ -13,6 +13,6 @@ export function termLabel(term: EstimatedTerm) {
     }
     const date = dateFormats.get(locale)!.format(new Date(term.through));
     return term.status === 'active'
-        ? t(`Vermoedelijk geldig t/m ${date}`, `Likely valid through ${date}`)
-        : t(`Vermoedelijk verlopen na ${date}`, `Likely expired after ${date}`);
+        ? t(`Geldig t/m ${date}`, `Valid through ${date}`)
+        : t(`Verlopen na ${date}`, `Expired after ${date}`);
 }
