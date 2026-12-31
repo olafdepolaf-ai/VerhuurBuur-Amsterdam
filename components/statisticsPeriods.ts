@@ -1,6 +1,13 @@
+import { publicationPeriod } from '../permitPeriods.ts';
+
 export type Period = { year: number; start: number; end: number };
 
 const dateKey = (date: Date) => Number(date.toISOString().slice(0, 10).replaceAll('-', ''));
+
+export function periodMarker({ start, end }: Period) {
+    const period = publicationPeriod(start, end);
+    return period === 'mixed' ? 'mixed' : period === '2027–2028' ? period : '';
+}
 
 export function tablePeriods(years: number[], asOf: string, rolling: boolean): Period[] {
     // End at the latest source snapshot so missing days never count as zero.

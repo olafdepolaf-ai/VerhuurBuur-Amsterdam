@@ -1,3 +1,4 @@
+import { CURRENT_YEAR } from '../constants';
 import { AddressResult, PermitRecord, RDCoordinate } from "../types";
 import recentSnapshot from '../data/recentPermits.json';
 import { rdToWgs84, wgs84ToRd } from "./geoService";
@@ -134,12 +135,12 @@ export function lastKnownPermits(): RecentPermit[] {
 export const fetchRecentPermits = async (): Promise<RecentPermit[]> => {
     const center = { x: 121500, y: 487000 };
     const radiusKm = 15;
-    const startDate = `${new Date().getFullYear() - 1}-01-01`;
+    const startDate = `${CURRENT_YEAR - 1}-01-01`;
     const cqlQuery = `c.product-area="officielepublicaties" AND w.locatiepunt within/rijksdriehoek "${center.x} ${center.y} ${radiusKm}" AND dt.creator=="Amsterdam" AND dt.modified>=${startDate} AND dt.title="Besluit vakantieverhuur vergunning Verleend" sortBy dt.modified/sort.descending`.replace(/\s+/g, ' ').trim();
     const params = new URLSearchParams({ operation: 'searchRetrieve', version: '1.2', recordSchema: 'gzd', query: cqlQuery, maximumRecords: '3' });
     const targetUrl = `${OVERHEID_SRU_URL}?${params.toString()}`;
     const xmlText = await fetchApi(targetUrl);
-    const results = parseXMLResponse(xmlText, new Date().getFullYear(), false)
+    const results = parseXMLResponse(xmlText, CURRENT_YEAR, false)
         .map(({ address, date }) => ({ address, date }));
     if (!completeList(results) || results[0].date < lastKnownPermits()[0].date) {
         throw new Error('Incomplete or outdated recent publications');
@@ -149,10 +150,10 @@ export const fetchRecentPermits = async (): Promise<RecentPermit[]> => {
 };
 
 export const fetchCurrentYearPermitCount = async (): Promise<number | null> => {
-    const cacheKey = `current_year_count_v1`;
+    const cacheKey = `year_count_${CURRENT_YEAR}`;
     const cached = getFromCache<number>(cacheKey, 24 * 3600);
     if (cached !== null) return cached;
-    const startYear = new Date().getFullYear();
+    const startYear = CURRENT_YEAR;
     const cqlQuery = `c.product-area="officielepublicaties" AND dt.creator=="Amsterdam" AND dt.modified>=${startYear}-01-01 AND dt.modified<${startYear + 1}-01-01 AND dt.title="Besluit vakantieverhuur vergunning Verleend"`.replace(/\s+/g, ' ').trim();
     const params = new URLSearchParams({ operation: 'searchRetrieve', version: '1.2', query: cqlQuery, maximumRecords: '0' });
     const targetUrl = `${OVERHEID_SRU_URL}?${params.toString()}`;
@@ -207,7 +208,7 @@ const parseTotalRecords = (xmlText: string): number => {
 export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: number, year: number): Promise<PermitRecord[]> => {
     const x = Math.round(center.x), y = Math.round(center.y);
     const cacheKey = `permits_${x}_${y}_${radiusMeters}_${year}`;
-    const ttl = year < new Date().getFullYear() ? 90 * 24 * 3600 : 6 * 3600;
+    const ttl = year < CURRENT_YEAR ? 90 * 24 * 3600 : 6 * 3600;
     const cached = mapResults.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < ttl * 1000) return cached.data;
     const cacheResults = (data: PermitRecord[]) => {
@@ -215,7 +216,7 @@ export const fetchPermitsForYear = async (center: RDCoordinate, radiusMeters: nu
         mapResults.set(cacheKey, { timestamp: Date.now(), data });
     };
     const radiusKm = radiusMeters / 1000;
-    const cqlQuery = `c.product-area="officielepublicaties" AND w.locatiepunt within/rijksdriehoek "${x} ${y} ${radiusKm}" AND dt.creator=="Amsterdam" AND dt.modified>=${year}-01-01 AND dt.modified<=${year}-12-31 AND dt.title="Besluit vakantieverhuur vergunning Verleend" sortBy dt.modified/sort.descending`.replace(/\s+/g, ' ').trim();
+    const cqlQuery = `c.product-area="officielepublicaties" AND w.locatiepunt within/rijksdriehoek "${x} ${y} ${radiusKm}" AND dt.creator=="Amsterdam" AND dt.modified>=${year}-01-01 AND dt.modified<${year + 1}-01-01 AND dt.title="Besluit vakantieverhuur vergunning Verleend" sortBy dt.modified/sort.descending`.replace(/\s+/g, ' ').trim();
 
     const fetchPage = (startRecord: number): Promise<string> => {
         const params = new URLSearchParams({ operation: 'searchRetrieve', version: '1.2', recordSchema: 'gzd', query: cqlQuery, maximumRecords: String(PAGE_SIZE), startRecord: String(startRecord) });
@@ -259,7 +260,8 @@ const parseXMLResponse = (xmlText: string, yearContext: number, requireCoordinat
         const identifier = findValueByLocalName(record, "identifier") || `unknown-${index}-${yearContext}`;
         const rawTitle = findValueByLocalName(record, "title") || "Onbekende vergunning";
         let url = identifier.startsWith('http') ? identifier : `https://zoek.officielebekendmakingen.nl/${identifier}.html`;
-        let dateStr = (findValueByLocalName(record, "modified") || `${yearContext}-01-01`).split("T")[0];
+        // A year-filtered map query tells us the year even if the exact date is missing.
+        const dateStr = (findValueByLocalName(record, "modified") || String(yearContext)).split("T")[0];
         if (!requireCoordinates && (!findValueByLocalName(record, "modified") || rawTitle === "Onbekende vergunning")) return;
         let address = rawTitle.replace(/Besluit vakantieverhuur vergunning Verleend/i, "").trim().replace(/^,/, '').trim() || "Adres onbekend";
         let rd: { x: number, y: number } | null = null;

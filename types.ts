@@ -25,7 +25,7 @@ export enum PermitPeriod {
 export interface PermitRecord {
     id: string;
     title: string;
-    date: string; // YYYY-MM-DD
+    date: string; // SRU modified date (YYYY-MM-DD), or query year only for undated map records
     address: string;
     coordinates?: RDCoordinate; 
     wgs84?: LatLngCoordinate;  

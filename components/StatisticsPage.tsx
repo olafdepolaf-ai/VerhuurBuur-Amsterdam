@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { tablePeriods } from './statisticsPeriods';
+import { tablePeriods, periodMarker, type Period } from './statisticsPeriods';
 import statistics from '../data/permitStatistics.json';
 import AddressHistory from './AddressHistory';
 import FiveYearMap from './FiveYearMap';
@@ -102,17 +102,10 @@ const StatisticsPage: React.FC = () => {
 
     const comparable = wijken.filter(wijk => wijk.counts[latestCompleteYear] > 0 || wijk.counts[previousYear] > 0);
     const leader = [...comparable].sort((a, b) => b.counts[latestCompleteYear] - a.counts[latestCompleteYear])[0];
-    const rising = [...comparable].sort((a, b) =>
-        (b.counts[latestCompleteYear] - b.counts[previousYear]) -
-        (a.counts[latestCompleteYear] - a.counts[previousYear])
-    )[0];
-    const falling = [...comparable].sort((a, b) =>
-        (a.counts[latestCompleteYear] - a.counts[previousYear]) -
-        (b.counts[latestCompleteYear] - b.counts[previousYear])
-    )[0];
-
     const fmt = (value: number) => value.toLocaleString(locale);
     const change = (wijk: WijkRow) => wijk.counts[latestCompleteYear] - wijk.counts[previousYear];
+    const rising = comparable.filter(wijk => change(wijk) > 0).sort((a, b) => change(b) - change(a))[0];
+    const falling = comparable.filter(wijk => change(wijk) < 0).sort((a, b) => change(a) - change(b))[0];
     const cityCount = statistics.coverage[String(latestCompleteYear) as keyof typeof statistics.coverage].sourceRecords;
     const previousCityCount = statistics.coverage[String(previousYear) as keyof typeof statistics.coverage].sourceRecords;
     const cityChange = cityCount - previousCityCount;
@@ -126,9 +119,17 @@ const StatisticsPage: React.FC = () => {
         return value === null ? '—' : value.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
     };
     const displayPeriods = [...periods].sort((a, b) => Number(b.year === sortYear) - Number(a.year === sortYear));
-    const periodLabel = ({ year, start, end }: typeof periods[number]) =>
-        rolling ? `${dateLabel(start)} – ${dateLabel(end)}` : String(year);
-    const cityChangeLabel = `${cityChange >= 0 ? '+' : ''}${fmt(cityChange)} (${cityChange >= 0 ? '+' : ''}${(cityChange / previousCityCount * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%)`;
+    const markerLabel = (period: Period) => {
+        const marker = periodMarker(period);
+        if (marker === 'mixed') return t('Gemengd', 'Mixed');
+        return marker ? t('Max. 2 jaar', 'Up to 2 years') : '';
+    };
+    const periodLabel = (period: Period) => {
+        const { year, start, end } = period;
+        const dates = rolling ? `${dateLabel(start)} – ${dateLabel(end)}` : String(year);
+        return [dates, markerLabel(period)].filter(Boolean).join(' · ');
+    };
+    const cityChangeLabel = previousCityCount === 0 ? fmt(cityChange) : `${cityChange >= 0 ? '+' : ''}${fmt(cityChange)} (${cityChange >= 0 ? '+' : ''}${(cityChange / previousCityCount * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%)`;
 
     return (
         <main className="min-h-[100dvh] px-4 pb-16 sm:px-6">
@@ -150,6 +151,10 @@ const StatisticsPage: React.FC = () => {
                     <p className="mt-2 text-sm leading-6 text-slate-700 sm:text-base">
                         {t('Vergelijk publicaties over verleende vergunningen in Amsterdam per wijk en buurt.',
                             'Compare published holiday rental permits across Amsterdam neighbourhoods and smaller areas.')}
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-slate-700">
+                        {t('Vergunningen voor 2027 en 2028 gelden maximaal twee jaar, tot 1 januari 2029. Daardoor kunnen er in 2028 minder verlengingen zijn. Een daling van het aantal publicaties in de stad of een wijk betekent dus niet automatisch dat er minder woningen zijn verhuurd.',
+                            'Permits for 2027 and 2028 last up to two years and expire on 1 January 2029. Fewer renewals may be needed in 2028. A drop in notices across the city or in a neighbourhood does not necessarily mean fewer homes were rented out.')}
                     </p>
                     <a href="#wijktabel" className="mt-3 inline-flex text-sm font-semibold text-red-800 underline underline-offset-4">{t('Bekijk de wijktabel ↓', 'Explore the area table ↓')}</a>
                 </div>
@@ -174,7 +179,7 @@ const StatisticsPage: React.FC = () => {
                             <div key={item.label} className="grid gap-1 py-3 text-sm sm:grid-cols-[15rem_1fr] sm:items-baseline">
                                 <dt className="text-xs text-slate-600 sm:text-sm">{item.label}</dt>
                                 <dd className="flex justify-between gap-3 font-semibold">
-                                    <span>{item.wijk?.name ?? '—'} · <span className="font-normal text-slate-600">{item.wijk?.district}</span></span>
+                                    <span>{item.wijk && <>{item.wijk.name} · <span className="font-normal text-slate-600">{item.wijk.district}</span></>}</span>
                                     <span>{item.detail}</span>
                                 </dd>
                             </div>
@@ -226,10 +231,16 @@ const StatisticsPage: React.FC = () => {
                                 </select>
                             </label>
                         </div>
+                        {periods.some(p => periodMarker(p) === 'mixed') && (
+                            <p className="mt-3 text-sm text-slate-700">
+                                {t('Gemengd betekent dat een deel van de periode binnen 2027–2028 valt en een deel erbuiten.',
+                                    'Mixed means the period falls partly inside 2027–2028 and partly outside it.')}
+                            </p>
+                        )}
                         <p className="mt-4 text-xs text-slate-700 sm:hidden">{t('De gekozen periode staat vooraan. Veeg opzij voor andere periodes →', 'The selected period comes first. Swipe the table for other periods →')}</p>
                     </div>
                     <div className="overflow-x-auto">
-                        <table className={`w-full table-fixed border-collapse text-sm ${rolling ? 'min-w-[824px] sm:min-w-[930px]' : 'min-w-[600px]'}`}>
+                        <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 256 + periods.length * (rolling ? 136 : 100) }}>
                             <thead>
                                 <tr className="border-b border-slate-200 bg-[#f8f3e8] text-left text-slate-700">
                                     <th scope="col" className="sticky left-0 z-10 w-36 bg-[#f8f3e8] p-3 font-semibold sm:w-64 sm:p-4">{t('Wijk (stadsdeel)', 'Neighbourhood (district)')}</th>
@@ -237,6 +248,9 @@ const StatisticsPage: React.FC = () => {
                                         <th key={year} scope="col" aria-sort={sortYear === year ? 'descending' : 'none'} className={`p-2 text-right font-semibold sm:p-3 ${sortYear === year ? 'bg-[#fdecd8] text-[#8b3a1a]' : ''}`}>
                                             <button type="button" aria-label={t(`Sorteer op ${periodLabel({ year, start, end })}`, `Sort by ${periodLabel({ year, start, end })}`)} aria-pressed={sortYear === year} onClick={() => setSortYear(year)} className="whitespace-nowrap rounded px-1 py-1 hover:text-[#b84d26] focus-visible:outline-2 focus-visible:outline-[#d75c2e]">
                                                 {rolling ? <><span className="block">{dateLabel(start)} –</span>{dateLabel(end)}</> : year}{sortYear === year ? ' ↓' : ''}
+                                                {periodMarker({ year, start, end }) && (
+                                                    <span className="block text-xs font-medium text-slate-700">{markerLabel({ year, start, end })}</span>
+                                                )}
                                             </button>
                                         </th>
                                     ))}

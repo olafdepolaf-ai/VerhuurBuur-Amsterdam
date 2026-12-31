@@ -159,7 +159,7 @@ const ResultList: React.FC<ResultListProps> = ({
                                     </div>
                                     <div className="px-4 py-3 border-t border-slate-200">
                                         <div className="grid grid-cols-3 gap-x-2">
-                                            <p className="col-span-3 text-sm font-semibold mb-1">{t('Jaren', 'Years')}</p>
+                                            <p className="col-span-3 text-sm font-semibold mb-1">{t('Publicatiejaar', 'Publication year')}</p>
                                             {PERMIT_YEARS.map(year => (
                                                 <label key={year} className="flex items-center gap-2 min-h-9 cursor-pointer">
                                                     <input
@@ -230,6 +230,12 @@ const ResultList: React.FC<ResultListProps> = ({
             </div>
 
             <div className={`min-h-0 flex-1 overflow-y-auto ${isMobileCollapsed ? 'hidden md:block' : ''}`}>
+                {!unavailable && (
+                    <p className="px-4 py-3 text-xs leading-5 text-slate-700 border-b border-slate-200">
+                        {t('De jaren geven aan wanneer een vergunning is gepubliceerd. Een vergunning uit 2027 kan ook in 2028 nog geldig zijn, tot uiterlijk 1 januari 2029. Bekijk de publicatie via het jaartal.',
+                            'Years show when a notice was published. A 2027 permit may still be valid in 2028, up to 1 January 2029. Select a year to read the notice.')}
+                    </p>
+                )}
                 {isLoading && <p role="status" className="p-4 text-sm">{t('Meer jaren laden…', 'Loading more years…')}</p>}
                 {missingYears.length > 0 && (
                     <div className="p-4 text-sm text-slate-700" role="status">

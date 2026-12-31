@@ -28,6 +28,6 @@ export function registrationDetails(address: string, years: string[]) {
     const label = document.createElement('strong');
     label.textContent = address;
     const records = [...new Set(years)].sort().reverse().join(', ');
-    content.append(label, document.createElement('br'), `${t('Registraties', 'Records')}: ${records}`);
+    content.append(label, document.createElement('br'), `${t('Publicatiejaren', 'Publication years')}: ${records}`);
     return content;
 }

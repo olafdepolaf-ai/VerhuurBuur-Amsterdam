@@ -46,6 +46,8 @@ export default function FiveYearMap() {
             <figcaption id="kaartbijschrift" className="border-t border-slate-200 p-4 text-sm leading-6 sm:px-6">
                 <strong>{t(`${points.length} adressen met elk jaar een publicatie over een verleende vergunning (${firstYear}–${lastYear}).`,
                     `${points.length} addresses with a permit grant notice every year (${firstYear}–${lastYear}).`)}</strong>{' '}
+                {t('Een jaar zonder publicatie onderbreekt de reeks, ook als de vergunning doorloopt.',
+                    'A year without a notice breaks the streak even if the permit remains valid.')}{' '}
                 {t('Beweeg over een stip of tik erop voor het adres en de jaren.', 'Hover over a dot or tap it to see the address and years.')}
             </figcaption>
         </figure>

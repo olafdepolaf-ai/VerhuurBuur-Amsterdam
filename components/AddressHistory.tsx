@@ -36,6 +36,10 @@ export default function AddressHistory() {
                 {streak ? t(`We tellen vanaf ${lastYear} terug tot het eerste jaar zonder publicatie.`, `We count back from ${lastYear} until the first year without a notice.`)
                     : t('Elk jaar met een publicatie telt één keer, ook als er jaren tussenuit vallen.', 'Each year with a notice counts once, even if there are gaps.')}
             </p>
+            <p className="mt-2 text-sm leading-6 text-slate-700">
+                {t('Een adres met een vergunning uit 2027 kan in 2028 uit de telling vallen als er geen nieuwe publicatie is. De vergunning kan dan nog wel geldig zijn.',
+                    'An address with a 2027 permit may drop out of the 2028 count if there is no new notice, even while the permit is still valid.')}
+            </p>
             <div aria-hidden="true" className="mt-6 grid grid-cols-5 gap-2 border-b border-slate-300 sm:gap-6">
                 {rows.map(({ label, count }) => (
                     <div key={label} className="flex h-44 flex-col items-center justify-end">

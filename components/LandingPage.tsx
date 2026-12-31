@@ -51,7 +51,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     />
                     <section className="mt-8 text-left">
                         <div className="flex items-center justify-between gap-2 mb-2">
-                            <h3 className="font-semibold">{t('Laatst verleend', 'Recently granted')}</h3>
+                            <h3 className="font-semibold">{t('Laatste publicaties', 'Latest notices')}</h3>
                             <a
                                 href={OVERHEID_SEARCH_URL}
                                 target="_blank"

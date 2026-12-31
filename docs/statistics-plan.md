@@ -54,6 +54,8 @@ Area-specific monthly charts (idea 9) are not planned.
 - [ ] Review the wording, layout and numbers with Olaf.
 - [x] Validate daily counts against annual totals for all 518 buurten and test both table modes and search at 375px and 1280px (12 December 2026 snapshot).
 
-## Planned changes
+## Permit period 2027–2028
 
-[To-do voor de vergunningperiode 2027–2028](vergunningen-2027.md) covers the chart, search results, maps and statistics.
+The [implementation checklist](vergunningen-2027.md) covers the chart, search results, maps and statistics. The table marks periods fully within 2027–2028 and periods crossing either boundary. It uses the snapshot date. A missing year breaks an address streak even when a permit may still be valid. No additional notices are inferred.
+
+Run `node --test scripts/permitPeriods.test.mjs` with Node 22.18+ and `python3 -m unittest scripts.test_statistics` to check boundaries, missing months and address counts.

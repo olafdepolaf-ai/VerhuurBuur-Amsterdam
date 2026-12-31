@@ -24,6 +24,10 @@ const MapLegend: React.FC = () => (
                 {t('Eerdere jaren', 'Earlier years')}
             </li>
         </ul>
+        <p className="max-w-52 px-3 pb-3 text-xs text-slate-700">
+            {t('De kleur toont het publicatiejaar. Ook een oudere vergunning kan nog geldig zijn.',
+                'Colour shows the publication year. An older permit may still be valid.')}
+        </p>
     </details>
 );
 

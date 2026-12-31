@@ -20,7 +20,7 @@ I kept hearing about holiday rentals in my neighbourhood and wondered where the 
 - Explore permit records from the current and previous five years on a map. Marker colours indicate record year, not confirmed permit validity.
 - Open the official Dutch publication for each permit.
 - Move the map and search the new area.
-- See monthly permit counts and background information about the data.
+- Compare monthly grant notices. Rust bars cover months before 2027 and blue bars cover 2027–2028. Permits for this period last up to two years and expire on 1 January 2029. Fewer renewals in 2028 could reduce the number of notices even if rental activity stays the same.
 - The neighbourhood table defaults to the last 12 months through the latest snapshot date. Switch to full calendar years if desired. Search the table by part of an area name and switch between counts and figures per 1,000 homes.
 
 See [the design notes](./DESIGN.md) for the screen-by-screen review and checks.
@@ -68,6 +68,7 @@ Ik hoorde in mijn buurt steeds vaker over vakantieverhuur en vroeg me af waar de
 - Zie vergunningsregistraties uit het huidige en de vijf voorgaande jaren op een interactieve kaart; kleuren geven registratiejaren aan, geen bevestigde geldigheid
 - Klik door naar de officiële vergunningspagina per adres
 - Verplaats de kaart en zoek in een nieuw gebied met één klik
+- Vergelijk maandelijkse publicaties over verleende vergunningen. De staven zijn roestkleurig vóór 2027 en blauw in 2027–2028. Vergunningen voor deze periode gelden maximaal twee jaar, tot 1 januari 2029. Minder verlengingen in 2028 kunnen het aantal publicaties laten dalen terwijl de verhuur gelijk blijft.
 - Vergelijk hele kalenderjaren of opeenvolgende periodes van 12 maanden tot en met de laatste gegevensupdate. Zoek op een deel van een buurt-, wijk-, stadsdeel- of stadsnaam en wissel tussen aantallen en cijfers per 1.000 woningen.
 
 Het [histogram](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#adressen) telt adressen met een publicatie in het laatste gegevensjaar. Kies het aantal jaren in totaal of de aaneengesloten reeks terug vanaf dat jaar. De [kaart onder de grafiek](https://verhuur-radar-amsterdam.vercel.app/statistieken?lang=nl#vijfjaarskaart) toont alleen de adressen die in alle vijf jaren voorkomen. Beweeg over een stip of tik erop voor het adres en de registratiejaren.

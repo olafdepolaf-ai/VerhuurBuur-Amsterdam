@@ -1,7 +1,8 @@
-const _year = new Date().getFullYear();
+import { amsterdamMonth } from './permitPeriods';
 
-export const CURRENT_YEAR = _year;
-export const PERMIT_YEARS = Array.from({ length: 6 }, (_, i) => _year - i);
+export const CURRENT_YEAR = amsterdamMonth().year;
+
+export const PERMIT_YEARS = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i);
 export const SEARCH_RADIUS_M = 200;
 export const MIN_SEARCH_RADIUS_M = 50;
 export const MAX_SEARCH_RADIUS_M = 10000;
