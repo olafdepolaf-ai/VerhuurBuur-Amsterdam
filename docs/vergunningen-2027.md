@@ -1,6 +1,6 @@
 # To-do voor vakantieverhuur vanaf 1 januari 2027
 
-Stand op 31 december 2026. De wijzigingen zijn uitgevoerd en getest met gesimuleerde publicaties rond de jaarwisseling. De statistieken gebruiken nog de momentopname van 15 december 2026. De beschikbare fragmenten uit de [publicatie van 9 december](https://zoek.officielebekendmakingen.nl/gmb-2026-571623.html) en [die van 16 december](https://zoek.officielebekendmakingen.nl/gmb-2026-584308.html) geven geen individuele einddatum. De app toont daarom de algemene regel en de publicatiejaren. Bij een ontbrekende wijzigingsdatum bewaart de kaart alleen het opgevraagde jaar.
+Stand op 31 december 2026. De wijzigingen zijn uitgevoerd en getest met gesimuleerde publicaties rond de jaarwisseling. De statistieken gebruiken nog de momentopname van 15 december 2026. De beschikbare fragmenten uit de [publicatie van 9 december](https://zoek.officielebekendmakingen.nl/gmb-2026-571623.html) en [die van 16 december](https://zoek.officielebekendmakingen.nl/gmb-2026-584308.html) geven geen individuele einddatum. De zoekkaart geeft daarom een schatting op basis van het laatste zichtbare publicatiejaar. Bij een ontbrekende wijzigingsdatum bewaart de kaart alleen het opgevraagde jaar.
 
 Alle 65 opgeslagen maandtotalen zijn gelijk gebleven. De brongegevens en berekening voor wijken en adresgeschiedenis zijn ongewijzigd. De browsercontrole omvatte NL en EN bij 375 en 1280 pixels breed, inclusief een gemiste maand, een ontbrekend zoekjaar, twee publicatiejaren op één adres en een gemengde tabelperiode.
 
@@ -17,7 +17,7 @@ De [vastgestelde verordening, artikel 3.9.5 lid 1 onder d](https://zoek.officiel
 
 - [x] Controleer in enkele besluiten uit december 2026 of besluitdatum, ingangsdatum en einddatum expliciet beschikbaar zijn. De zoekopdracht in `services/apiService.ts` en de statistieken in `scripts/build_statistics.py` gebruiken de wijzigingsdatum van de publicatie (`dt.modified`). Een besluit uit december kan in januari verschijnen.
 - [x] Leg in één gedeelde set regels de grensdata vast als Amsterdamse kalenderdagen. Gebruik voor 2027–2028 de periode vanaf 1 januari 2027 tot exclusief 1 januari 2029. Tel geen 24 maanden bij een publicatie op. Verleng oude vergunningen niet automatisch. Vanaf 2029 is de kleur grijs totdat de volgende regels zijn gecontroleerd.
-- [x] Houd de oorspronkelijke registratiedatum in `PermitRecord`. Voeg alleen aantoonbare besluitgegevens toe, met bron. De huidige terugval op 1 januari bij een ontbrekende datum mag geen bewijs voor een looptijd worden. Laat een onbekende einddatum open. Vernieuw de cacheversie bij wijziging van het gegevensformaat.
+- [x] Houd de oorspronkelijke registratiedatum in `PermitRecord`. Voeg alleen aantoonbare besluitgegevens toe, met bron. Bij een ontbrekende datum is alleen het zoekjaar bekend. Laat een onbekende einddatum open. Vernieuw de cacheversie bij wijziging van het gegevensformaat.
 - [x] Houd de [nachtengrens per wijk](https://www.amsterdam.nl/regels-vakantieverhuur-deel-centrum-en-de-pijp) apart van de looptijd. De grens geldt per kalenderjaar. Een [B&B-aanmelding](https://www.amsterdam.nl/nieuwe-vergunningsperiode-bed-en-breakfast-b-b-vanaf-1-juli-2028) hoort buiten alle tellingen voor vakantieverhuur.
 
 ## 2. Staafgrafiek op de homepage
@@ -30,8 +30,10 @@ De [vastgestelde verordening, artikel 3.9.5 lid 1 onder d](https://zoek.officiel
 ## 3. Zoeken en kaart
 
 - [x] Behoud in `VerhuurRadarApp.tsx`, `ResultList.tsx` en `StatsWidget.tsx` de zes registratiejaren, bestaande adresgroepering, aantallen en links naar besluiten. Toon bij de jaarfilters dat deze op publicatiejaar werken. Wie alleen 2028 selecteert, ziet geen publicatie uit 2027.
-- [x] Leg bij de resultaten uit dat een eerdere vergunning nog kan doorlopen. Toon bij een adres alleen een concrete einddatum als die uit het besluit blijkt. Houd publicaties uit 2026 en 2027 op hetzelfde adres afzonderlijk raadpleegbaar. Een ontbrekend jaar of een mislukte bronaanvraag bewijst geen beëindiging.
-- [x] Gebruik in `MapComponent.tsx` en `MapLegend.tsx` dezelfde formulering als in de lijst. Houd de bestaande kaartkleuren voor registratiejaren. De blauwe staven zeggen iets over het tijdvak van de publicatie, de kaart zegt niets over actuele geldigheid. Controleer ook de recente publicaties op de homepage.
+- [x] Leg bij de resultaten uit dat een eerdere vergunning nog kan doorlopen. Toon de geschatte laatste geldige dag met een voorbehoud. Houd publicaties uit 2026 en 2027 op hetzelfde adres afzonderlijk raadpleegbaar. Een ontbrekend jaar of een mislukte bronaanvraag bewijst geen beëindiging.
+- [x] Gebruik in `MapComponent.tsx` en `MapLegend.tsx` dezelfde formulering als in de lijst. Oranje staat voor vermoedelijk geldig, grijs voor vermoedelijk verlopen en een open cirkel voor onbekend. De maandgrafiek behoudt haar eigen tijdvakken. Controleer ook de recente publicaties op de homepage.
+
+Bij de [oude regel](https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen) is 31 maart van het volgende jaar de laatste geldige dag. Voor 2027 en 2028 is dat 31 december 2028. De peildatum volgt de Amsterdamse tijd. De kaart toont onbekend bij een ontbrekende of ongeldige datum, een mislukte zoekopdracht voor een recenter jaar of een publicatie vanaf 2029 waarvoor de regels nog moeten worden gecontroleerd. De jaarfilters beperken de schatting tot de zichtbare publicaties. De kaart verwerkt geen intrekkingen.
 
 ## 4. Statistieken en adresgeschiedenis
 

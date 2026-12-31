@@ -1,3 +1,4 @@
+import { amsterdamToday, estimateTerm } from './permitPeriods';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import AddressSearch from './components/AddressSearch';
 import MapComponent from './components/MapComponent';
@@ -10,7 +11,7 @@ import HeaderProfile from './components/HeaderProfile';
 import ProfileModal from './components/ProfileModal';
 import LandingPage from './components/LandingPage';
 import { VerhuurRadarIcon } from './components/Icons';
-import { AddressResult, GroupedLocation, MapFilters, PermitRecord, PermitPeriod, LatLngCoordinate, SavedAlert, RDCoordinate } from './types';
+import { AddressResult, GroupedLocation, MapFilters, PermitRecord, LatLngCoordinate, SavedAlert, RDCoordinate } from './types';
 import { fetchPermitsForYear, lastKnownPermits, fetchRecentPermits, fetchCurrentYearPermitCount, searchAddress, lookupAddress } from './services/apiService';
 import { parsePointString, wgs84ToRd } from './services/geoService';
 import { useAuth } from './contexts/AuthContext';
@@ -78,20 +79,32 @@ function VerhuurRadarApp() {
     fetchCurrentYearPermitCount().then(setCurrentYearRecordCount);
   }, []);
 
-  const groupedLocations: GroupedLocation[] = useMemo(() => {
+  const [today, setToday] = useState(() => amsterdamToday());
+  useEffect(() => {
+    if (!hasSearched) return;
+    const update = () => setToday(amsterdamToday());
+    update();
+    const timer = window.setInterval(update, 60000);
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, [hasSearched]);
+
+  const groupedLocations = useMemo(() => {
     const byAddress = foundPermits.reduce((acc, p) => {
       if (!p.wgs84) return acc;
-      if (!acc[p.address]) acc[p.address] = { address: p.address, wgs84: p.wgs84, period: PermitPeriod.EARLIER, permits: [] };
+      if (!acc[p.address]) acc[p.address] = { address: p.address, wgs84: p.wgs84, permits: [] };
       acc[p.address].permits.push(p);
-      if (p.date.startsWith(String(CURRENT_YEAR))) acc[p.address].period = PermitPeriod.CURRENT_YEAR;
       return acc;
-    }, {} as { [key: string]: GroupedLocation });
-    return (Object.values(byAddress) as GroupedLocation[])
+    }, {} as Record<string, Omit<GroupedLocation, 'term'>>);
+    return Object.values(byAddress)
       .filter(loc => loc.address !== "Adres onbekend")
       .sort((a, b) => a.address.localeCompare(b.address));
   }, [foundPermits]);
 
-  const filteredLocations = useMemo(() =>
+  const filteredLocations: GroupedLocation[] = useMemo(() =>
     groupedLocations.flatMap(loc => {
       const visiblePermits = loc.permits.filter(p => {
         const year = Number(p.date.slice(0, 4));
@@ -102,11 +115,11 @@ function VerhuurRadarApp() {
       return [{
         ...loc,
         permits: visiblePermits,
-        period: visiblePermits.some(p => p.date.startsWith(String(CURRENT_YEAR)))
-          ? PermitPeriod.CURRENT_YEAR : PermitPeriod.EARLIER
+        term: estimateTerm(visiblePermits.map(p => p.date), today,
+          loading ? PERMIT_YEARS : missingYears)
       }];
     }),
-    [groupedLocations, filters]
+    [groupedLocations, filters, today, loading, missingYears]
   );
 
   const fetchPermits = async (rd: RDCoordinate, radius: number) => {

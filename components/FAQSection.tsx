@@ -35,7 +35,7 @@ const FAQ_ITEMS_NL: FaqItem[] = [
     },
     {
         q: "Wat kost een vergunning voor vakantieverhuur en hoe lang is die geldig?",
-        a: "In 2027 kost een vergunning € 78,70. Vanaf 1 januari 2027 geldt een vergunning maximaal 2 jaar. Alle vergunningen voor de periode 2027–2028 lopen af op 1 januari 2029. Ook als u in juli 2028 begint, kunt u dus maar tot en met 31 december 2028 verhuren.\nHet maximum van 15 of 30 nachten geldt per kalenderjaar. Heeft u al een vergunning uit 2026? Kijk dan op uw vergunning voor de einddatum.",
+        a: "In 2027 kost een vergunning € 78,70. Vanaf 1 januari 2027 geldt een vergunning maximaal 2 jaar. Alle vergunningen voor de periode 2027–2028 lopen af op 1 januari 2029. Ook als u in juli 2028 begint, kunt u dus maar tot en met 31 december 2028 verhuren.\nHet maximum van 15 of 30 nachten geldt per kalenderjaar. Een vergunning uit 2026 geldt in principe tot en met 31 maart 2027. Controleer de einddatum op uw vergunning.",
         l: permitRules,
         lt: "Lees artikel 3.9.5 van de Amsterdamse huisvestingsverordening",
     },
@@ -68,7 +68,7 @@ const FAQ_ITEMS_EN: FaqItem[] = [
     { q: 'How can I report nuisance?', a: 'If holiday rentals in your neighbourhood cause a nuisance, you can report it to the City of Amsterdam.', l: FAQ_ITEMS_NL[3].l, lt: 'Report nuisance on amsterdam.nl (Dutch)' },
     {
         q: 'How much does a holiday rental permit cost and how long is it valid?',
-        a: 'In 2027 a permit costs €78.70. From 1 January 2027, permits are valid for up to 2 years. All permits for the 2027–2028 period expire on 1 January 2029. Even if you start in July 2028, the last day you can rent out your home under that permit is 31 December 2028.\nThe limit of 15 or 30 nights applies each calendar year. If you have a permit from 2026, check the expiry date on your permit.',
+        a: 'In 2027 a permit costs €78.70. From 1 January 2027, permits are valid for up to 2 years. All permits for the 2027–2028 period expire on 1 January 2029. Even if you start in July 2028, the last day you can rent out your home under that permit is 31 December 2028.\nThe limit of 15 or 30 nights applies each calendar year. A permit from 2026 is normally valid through 31 March 2027. Check the expiry date on your permit.',
         l: permitRules,
         lt: 'Read Article 3.9.5 of the Amsterdam Housing Ordinance (Dutch)',
     },

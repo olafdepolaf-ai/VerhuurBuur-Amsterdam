@@ -1,3 +1,4 @@
+import type { EstimatedTerm } from './permitPeriods';
 import { User } from 'firebase/auth';
 
 export interface RDCoordinate {
@@ -17,11 +18,6 @@ export interface AddressResult {
     centroide_ll?: string; // e.g., "POINT(4.9 52.3)"
 }
 
-export enum PermitPeriod {
-    CURRENT_YEAR = 'CURRENT_YEAR',
-    EARLIER = 'EARLIER'
-}
-
 export interface PermitRecord {
     id: string;
     title: string;
@@ -35,7 +31,7 @@ export interface PermitRecord {
 export interface GroupedLocation {
     address: string;
     wgs84: LatLngCoordinate;
-    period: PermitPeriod;
+    term: EstimatedTerm;
     permits: PermitRecord[];
 }
 

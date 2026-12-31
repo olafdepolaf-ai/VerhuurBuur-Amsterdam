@@ -1,6 +1,7 @@
+import { termColors, termLabel } from './termLabels';
 import React, { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
-import { GroupedLocation, PermitPeriod, LatLngCoordinate } from '../types';
+import { GroupedLocation, LatLngCoordinate } from '../types';
 import { language } from '../language';
 import { addBaseMap, registrationDetails } from './mapLayers';
 
@@ -113,20 +114,22 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
         locations.forEach(loc => {
             const marker = L.circleMarker(loc.wgs84, {
                 radius: 6,
-                fillColor: loc.period === PermitPeriod.CURRENT_YEAR ? 'var(--color-red-600)' : 'var(--color-slate-600)',
+                fillColor: termColors[loc.term.status],
                 fillOpacity: 1,
-                color: 'var(--color-white)', // White border
+                color: loc.term.status === 'unknown' ? '#17304d' : 'var(--color-white)',
                 weight: 1.5,
             }).addTo(map);
 
-            marker.bindPopup(registrationDetails(loc.address, loc.permits.map(p => p.date.slice(0, 4))));
+            const details = registrationDetails(loc.address, loc.permits.map(p => p.date.slice(0, 4)));
+            details.append(document.createElement('br'), termLabel(loc.term));
+            marker.bindPopup(details);
 
             marker.on('click', () => onMarkerClick(loc.address));
 
             marker.on('mouseover', () => marker.setStyle({ color: 'var(--color-slate-900)', weight: 3 }));
             marker.on('mouseout', () => {
                 if (loc.address !== selectedMarker.current) {
-                    marker.setStyle({ color: 'var(--color-white)', weight: 1.5 });
+                    marker.setStyle({ color: loc.term.status === 'unknown' ? '#17304d' : 'var(--color-white)', weight: 1.5 });
                 }
             });
 
@@ -142,7 +145,7 @@ const MapComponent: React.FC<MapProps> = ({ center, radiusM, locations, onMarker
             const marker = markersRef.current[address];
             const isSelected = address === selectedLocationId;
             marker.setStyle({
-                color: isSelected ? 'var(--color-slate-900)' : 'var(--color-white)',
+                color: isSelected || marker.options.fillColor === termColors.unknown ? 'var(--color-slate-900)' : 'var(--color-white)',
                 weight: isSelected ? 3 : 1.5
             });
             if (isSelected) {

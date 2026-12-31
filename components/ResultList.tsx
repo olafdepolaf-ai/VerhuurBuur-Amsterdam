@@ -1,3 +1,4 @@
+import { termLabel } from './termLabels';
 import React, { useEffect, useState, useRef } from 'react';
 import { GroupedLocation, MapFilters, PermitRecord } from '../types';
 import { PERMIT_YEARS, CURRENT_YEAR, MIN_SEARCH_RADIUS_M, MAX_SEARCH_RADIUS_M } from '../constants';
@@ -140,7 +141,6 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 className="w-4 h-4 accent-red-600 cursor-pointer"
                                             />
                                             <span className="flex items-center gap-2 text-sm">
-                                                <span className="w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0" />
                                                 {t(`Uit ${CURRENT_YEAR}`, `From ${CURRENT_YEAR}`)}
                                             </span>
                                         </label>
@@ -152,7 +152,6 @@ const ResultList: React.FC<ResultListProps> = ({
                                                 className="w-4 h-4 accent-red-600 cursor-pointer"
                                             />
                                             <span className="flex items-center gap-2 text-sm">
-                                                <span className="w-2.5 h-2.5 rounded-full bg-slate-600 flex-shrink-0" />
                                                 {t('Eerdere jaren', 'Earlier years')}
                                             </span>
                                         </label>
@@ -232,8 +231,8 @@ const ResultList: React.FC<ResultListProps> = ({
             <div className={`min-h-0 flex-1 overflow-y-auto ${isMobileCollapsed ? 'hidden md:block' : ''}`}>
                 {!unavailable && (
                     <p className="px-4 py-3 text-xs leading-5 text-slate-700 border-b border-slate-200">
-                        {t('De jaren geven aan wanneer een vergunning is gepubliceerd. Een vergunning uit 2027 kan ook in 2028 nog geldig zijn, tot uiterlijk 1 januari 2029. Bekijk de publicatie via het jaartal.',
-                            'Years show when a notice was published. A 2027 permit may still be valid in 2028, up to 1 January 2029. Select a year to read the notice.')}
+                        {t('We schatten de geldigheid op basis van het laatste zichtbare publicatiejaar. Intrekkingen zijn niet meegenomen. Klik op een jaar voor de publicatie.',
+                            'We estimate validity from the latest visible notice year. Revocations are not tracked. Select a year to read the notice.')}
                     </p>
                 )}
                 {isLoading && <p role="status" className="p-4 text-sm">{t('Meer jaren laden…', 'Loading more years…')}</p>}
@@ -281,6 +280,9 @@ const ResultList: React.FC<ResultListProps> = ({
                                         )}
                                     </button>
                                 </h3>
+                                <p className={`mt-1 text-xs ${loc.term.status === 'active' ? 'text-red-800 font-semibold' : 'text-slate-700'}`}>
+                                    {termLabel(loc.term)}
+                                </p>
                                 <div className="flex flex-wrap gap-x-1 text-sm tabular-nums">
                                     {PERMIT_YEARS.map(year => {
                                         const permit = permitsByYear.get(String(year));

@@ -1,5 +1,4 @@
 import React from 'react';
-import { CURRENT_YEAR } from '../constants';
 import { t } from '../language';
 
 const LayersIcon = () => (
@@ -17,16 +16,20 @@ const MapLegend: React.FC = () => (
         <ul className="border-t border-slate-200 p-3 space-y-2 text-sm">
             <li className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-red-600" />
-                {t(`Uit ${CURRENT_YEAR}`, `From ${CURRENT_YEAR}`)}
+                {t('Vermoedelijk geldig', 'Likely valid')}
             </li>
             <li className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-slate-600" />
-                {t('Eerdere jaren', 'Earlier years')}
+                {t('Vermoedelijk verlopen', 'Likely expired')}
+            </li>
+            <li className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-white border border-slate-900" />
+                {t('Geldigheid onbekend', 'Validity unknown')}
             </li>
         </ul>
         <p className="max-w-52 px-3 pb-3 text-xs text-slate-700">
-            {t('De kleur toont het publicatiejaar. Ook een oudere vergunning kan nog geldig zijn.',
-                'Colour shows the publication year. An older permit may still be valid.')}
+            {t('Schatting op basis van het laatste zichtbare publicatiejaar. Intrekkingen zijn niet meegenomen.',
+                'Estimated from the latest visible notice year. Revocations are not tracked.')}
         </p>
     </details>
 );
