@@ -56,8 +56,7 @@ Bij de [oude regel](https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaar
 - [x] Controleer op mobiel en desktop in NL en EN de kleuren, legenda, toetsenbordbediening, voorleeslabels, kaartpop-ups en verwijzingen naar besluiten. Draai `npm run check` en de Python-statistiektests.
 - [ ] Controleer bij de eerste publicaties van 2027 de datumvelden en totalen tegen Overheid.nl. Werk daarna de methodetoelichting, README en het statistiekenplan bij.
 
-## Open vraag voor later
+## Andere vormen van toeristische verhuur
 
-- [ ] Kunnen we uit openbare bronnen halen hoeveel B&B’s en hotels Amsterdam telt, waar elke accommodatie ligt en hoeveel kamers die heeft? Houd de aantallen per type apart en maak duidelijk of de gegevens gaan over vergunde of daadwerkelijk aangeboden kamers. Het doel is om te kunnen beoordelen of aparte kaartfilters voor vakantieverhuur, B&B’s en hotels een zinvol overzicht geven van waar toeristen kunnen overnachten. Locaties en aantallen kamers zeggen op zichzelf niets over de bezetting.
-
-Alleen als onderzoeksvraag vastgelegd. Brononderzoek, een plan en de uitvoering volgen eventueel later.
+- [x] [Onderzoek naar B&B’s in Amsterdam](onderzoek-bb-amsterdam.md). Bekendmakingen zijn op de kaart te plaatsen. Een volledige openbare lijst met actieve vergunningen en kamers per adres is niet gevonden.
+- [ ] Later afzonderlijk onderzoeken of openbare bronnen het aantal hotels in Amsterdam, hun locaties en het aantal kamers per hotel geven. Het uiteindelijke doel is om te beoordelen of filters per accommodatietype een bruikbaar overzicht geven van waar toeristen kunnen overnachten. Locaties en aantallen kamers zeggen op zichzelf niets over de bezetting.
