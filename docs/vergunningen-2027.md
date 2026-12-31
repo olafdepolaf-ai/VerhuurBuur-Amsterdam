@@ -11,6 +11,12 @@ Alle 65 opgeslagen maandtotalen zijn gelijk gebleven. De brongegevens en bereken
 - [x] 4. De vergelijkingen en adresgeschiedenis op de statistiekenpagina aanpassen.
 - [x] 5. De jaarwisseling testen met voorbeeldgegevens.
 
+## Melding op de homepage
+
+De melding onder het zoekveld opent de eerste FAQ-vraag over 2027, verplaatst de toetsenbordfocus en scrolt naar het antwoord. De drie onderwerpen verwijzen naar de officiële bronnen. De vraag blijft beschikbaar in beide talen.
+
+`components/ChangesNotice.tsx` verbergt de melding automatisch op 1 mei 2027 om 00.00 uur in Amsterdam (30 april 22.00 UTC). Een timer controleert de eindtijd ook in een open tabblad. Bij terugkeer uit de achtergrond controleert de pagina de tijd opnieuw. Hiervoor is geen nieuwe publicatie van de site nodig.
+
 ## 1. Wat kunnen we uit de bron afleiden?
 
 De [vastgestelde verordening, artikel 3.9.5 lid 1 onder d](https://zoek.officielebekendmakingen.nl/gmb-2026-588941.html) gaat op 1 januari 2027 in. De nieuwe periode eindigt voor iedereen op 1 januari 2029. Een vergunning die in juli 2028 ingaat, loopt dus maximaal een halfjaar. De [aanvraagpagina](https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen) noemt bij controle nog de oude aprilregel. Gebruik voor het nieuwe tijdvak de verordening.

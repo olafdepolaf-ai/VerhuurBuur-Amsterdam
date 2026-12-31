@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import ChangesNotice from './ChangesNotice';
 import AddressSearch from './AddressSearch';
 import FAQSection from './FAQSection';
 import TrendChart from './TrendChart';
@@ -27,6 +28,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
     onUseLocation,
     onRecentPermitClick,
 }) => {
+    const changes = useRef<HTMLDetailsElement>(null);
+    const readChanges = () => {
+        const item = changes.current;
+        if (!item) return;
+        item.open = true;
+        item.querySelector('summary')?.focus({ preventScroll: true });
+        item.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            block: 'start'
+        });
+    };
     const formatDate = (d: string) =>
         new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -49,6 +61,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         onAddressSelect={onAddressSelect}
                         onUseLocation={onUseLocation}
                     />
+                    <ChangesNotice onRead={readChanges} />
                     <section className="mt-8 text-left">
                         <div className="flex items-center justify-between gap-2 mb-2">
                             <h3 className="font-semibold">{t('Laatste publicaties', 'Latest notices')}</h3>
@@ -91,7 +104,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     <a href={`/statistieken?lang=${language}`} className="mt-4 inline-block text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-600">
                         {t('Bekijk cijfers per wijk', 'Explore figures by neighbourhood')} →
                     </a>
-                    <FAQSection />
+                    <FAQSection changesRef={changes} />
                 </div>
                 <footer className="w-full mt-16 pb-10 pt-8 border-t border-slate-200">
                     <div className="flex flex-col items-center gap-1 text-sm text-slate-500">

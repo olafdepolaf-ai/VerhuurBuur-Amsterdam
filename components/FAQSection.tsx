@@ -114,8 +114,51 @@ const FAQItem: React.FC<FaqItem> = ({ q, a, l, lt }) => {
     );
 };
 
-const FAQSection: React.FC = () => (
-    <div className="w-full max-w-2xl mx-auto mt-8 bg-white rounded-xl shadow-sm border text-left">
+function Changes2027({ changesRef }: { changesRef: React.Ref<HTMLDetailsElement> }) {
+    const changes = [
+        {
+            href: permitRules,
+            title: t('Vergunning voor maximaal 2 jaar', 'Permits last up to 2 years'),
+            text: t('Nieuwe vergunningen voor vakantieverhuur in 2027 en 2028 lopen af op 1 januari 2029. Een vergunning uit 2026 geldt in principe tot en met 31 maart 2027.',
+                'New holiday rental permits for 2027 and 2028 expire on 1 January 2029. A 2026 permit is normally valid through 31 March 2027.'),
+        },
+        {
+            href: nightLimit,
+            title: t('15 nachten in de Helmersbuurt', '15 nights in Helmersbuurt'),
+            text: t('Vanaf 1 januari 2027 mag u hier maximaal 15 nachten per kalenderjaar verhuren in plaats van 30. In acht andere wijken gold deze grens al.',
+                'From 1 January 2027, the annual limit here drops from 30 nights to 15. Eight other neighbourhoods already had this limit.'),
+        },
+        {
+            href: bedAndBreakfast,
+            title: t('Aanmelding voor een B&B in 2028', 'Registration for a B&B in 2028'),
+            text: t('Voor wie vanaf 1 juli 2028 een B&B wil beginnen of voortzetten, loopt de aanmelding van 31 december 2026 tot en met 31 januari 2027. De nieuwe vergunningperiode duurt 8 jaar.',
+                'Registration to start or continue running a B&B from 1 July 2028 runs from 31 December 2026 through 31 January 2027. The new permit period lasts 8 years.'),
+        },
+    ];
+    return (
+        <details ref={changesRef} id="changes-2027" className="group scroll-mt-16 border-b">
+            <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-semibold hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                {t('Wat is er veranderd in 2027?', 'What changed in 2027?')}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 shrink-0 group-open:rotate-180">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+            </summary>
+            <ul className="space-y-3 px-4 pb-4 text-sm leading-5 text-slate-700">
+                {changes.map(({ href, title, text }) => (
+                    <li key={href}>
+                        <a href={href} target="_blank" rel="noopener noreferrer" hrefLang="nl"
+                            className="font-semibold text-red-800 underline underline-offset-2">{title}</a>
+                        <p className="mt-1">{text}</p>
+                    </li>
+                ))}
+            </ul>
+        </details>
+    );
+}
+
+const FAQSection = ({ changesRef }: { changesRef: React.Ref<HTMLDetailsElement> }) => (
+    <div className="w-full max-w-2xl mx-auto mt-8 bg-white rounded-xl border text-left">
+        <Changes2027 changesRef={changesRef} />
         {(language === 'en' ? FAQ_ITEMS_EN : FAQ_ITEMS_NL).map((item, i) => <FAQItem key={i} {...item} />)}
     </div>
 );
