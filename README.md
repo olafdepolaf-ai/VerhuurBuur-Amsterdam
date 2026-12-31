@@ -79,6 +79,8 @@ Bij kaartzoekopdrachten verschijnen resultaten per jaar zodra ze beschikbaar zij
 
 De wijktabel opent standaard met de laatste twaalf maanden tot en met de gegevensupdate. Je kunt ook hele kalenderjaren vergelijken.
 
+Het [bronnenoverzicht voor Amsterdam](./docs/bronnen-amsterdam.md) beschrijft de toegang, dekking en hergebruikvoorwaarden voor vakantieverhuur, B&B’s, tijdelijke verkeersmaatregelen en werkzaamheden.
+
 De [ontwerpnotities](./DESIGN.md) beschrijven de aanpak, de keuzes per scherm en de controles op mobiel en desktop.
 
 ### Privacy en planning
