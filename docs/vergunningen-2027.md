@@ -55,3 +55,9 @@ Bij de [oude regel](https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaar
 - [x] Vergelijk voor en na de wijziging dezelfde brongegevens. De aantallen per maand, jaar en wijk en de vijfjaarsgroepen moeten gelijk blijven. Test ook een verouderde snapshot, ontbrekende maand en gedeeltelijk mislukte zoekopdracht.
 - [x] Controleer op mobiel en desktop in NL en EN de kleuren, legenda, toetsenbordbediening, voorleeslabels, kaartpop-ups en verwijzingen naar besluiten. Draai `npm run check` en de Python-statistiektests.
 - [ ] Controleer bij de eerste publicaties van 2027 de datumvelden en totalen tegen Overheid.nl. Werk daarna de methodetoelichting, README en het statistiekenplan bij.
+
+## Open vraag voor later
+
+- [ ] Kunnen we uit openbare bronnen halen hoeveel B&B’s en hotels Amsterdam telt, waar elke accommodatie ligt en hoeveel kamers die heeft? Houd de aantallen per type apart en maak duidelijk of de gegevens gaan over vergunde of daadwerkelijk aangeboden kamers. Het doel is om te kunnen beoordelen of aparte kaartfilters voor vakantieverhuur, B&B’s en hotels een zinvol overzicht geven van waar toeristen kunnen overnachten. Locaties en aantallen kamers zeggen op zichzelf niets over de bezetting.
+
+Alleen als onderzoeksvraag vastgelegd. Brononderzoek, een plan en de uitvoering volgen eventueel later.
